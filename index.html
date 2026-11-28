@@ -117,7 +117,9 @@ footer svg{width:80px;height:25px;color:var(--muted)}
 @media(max-width:600px){
   .links{width:100%;justify-content:space-between}
   .links a{padding:8px 6px;font-size:15px}
-  .hero{min-height:640px}
+  .hero{min-height:0;flex-direction:column;background:linear-gradient(#191330,#231837)}
+  .hero .wrap{order:1;padding-bottom:0}
+  .hero svg.scene{position:static;order:2;display:block;width:100%;height:auto;margin-top:-10px}
   .step{padding-right:0}
 }
 </style>
@@ -130,6 +132,20 @@ footer svg{width:80px;height:25px;color:var(--muted)}
     <symbol id="db" viewBox="0 0 1000 311.1"><path fill="currentColor" d="M826.3 245.7L806.1 238.0L801.9 277.2ZM763.2 194.5L762.0 193.9L737.1 224.3L775.1 212.4ZM750.7 133.3L715.1 143.4L713.3 144.6L750.7 155.3ZM737.1 64.2L762.0 94.6L763.2 94.0L775.1 76.1ZM850.7 59.5L832.8 62.5L822.7 66.0L807.3 74.4L798.3 81.5L790.0 90.4L781.1 103.5L774.5 119.0L771.6 132.7L771.0 150.5L772.2 160.0L774.5 169.5L779.9 182.6L789.4 197.5L797.1 205.8L809.0 215.3L825.7 223.7L840.6 227.8L855.4 229.0L855.4 59.5ZM882.8 26.8L892.3 35.1L906.6 50.6L917.3 66.0L923.3 76.7L928.6 88.6L934.0 104.7L936.9 118.4L938.7 132.1L938.7 156.5L937.5 166.6L934.6 181.4L928.6 199.9L919.1 219.5L910.2 233.2L897.7 248.1L882.8 261.7L889.4 261.7L900.7 260.6L916.1 257.0L931.6 251.0L938.7 247.5L952.4 238.5L958.4 233.8L971.4 220.7L983.3 204.0L992.9 183.8L998.2 162.4L999.4 151.7L999.4 138.0L997.6 122.5L995.2 112.4L988.1 93.4L983.3 84.5L976.2 73.8L971.4 67.8L958.4 54.7L941.7 42.8L931.6 37.5L921.5 33.3L903.6 28.6L889.4 26.8ZM801.9 11.3L806.1 50.6L826.3 42.8ZM331.9 0.0L331.9 13.7L368.2 16.7L369.4 17.8L369.4 52.9L370.0 53.5L369.4 292.7L365.9 293.9L331.9 296.8L331.9 310.5L477.1 310.5L477.7 309.9L488.4 309.9L506.2 308.1L526.5 304.6L548.5 298.0L568.1 288.5L581.8 278.4L589.5 270.1L596.1 260.6L602.0 246.9L605.0 232.0L605.0 218.3L603.8 208.8L599.0 193.9L594.3 185.6L590.7 180.8L581.8 171.9L573.5 166.0L561.6 159.4L552.6 155.9L534.8 150.5L520.5 147.5L503.9 145.7L500.3 144.6L525.3 138.6L541.9 132.7L552.6 127.3L566.3 117.8L573.5 110.6L579.4 102.3L584.2 91.6L586.0 84.5L586.6 64.8L585.4 56.5L583.0 48.2L577.6 36.9L572.9 30.3L562.2 20.2L550.3 13.1L533.6 6.5L510.4 1.8L491.4 0.6L490.8 0.0ZM439.6 155.3L470.0 155.3L480.7 156.5L494.9 160.0L505.1 164.8L512.2 169.5L519.9 177.3L526.5 188.0L531.2 202.9L533.0 215.3L533.0 235.0L530.0 251.0L524.7 264.1L517.5 274.2L509.2 282.0L496.1 289.7L487.2 292.7L475.3 295.1L469.4 295.1L468.8 295.7L440.8 295.7L440.2 295.1L439.6 249.9L439.0 249.3L439.0 155.9ZM440.8 15.5L469.4 15.5L480.1 17.3L489.6 20.2L498.5 25.0L508.6 34.5L512.8 41.0L515.8 48.2L518.1 57.1L519.3 66.0L519.3 84.5L517.5 95.8L514.6 105.9L511.0 113.6L505.1 122.0L496.7 129.7L484.8 136.2L468.2 140.4L462.2 140.4L461.6 141.0L439.6 141.0L439.0 140.4L439.0 58.3L439.6 57.7L439.6 26.8ZM0.0 0.0L0.0 13.7L36.3 16.7L37.5 17.8L37.5 46.4L38.1 47.0L37.5 292.7L33.9 293.9L0.0 296.8L0.0 310.5L141.0 310.5L141.6 309.9L150.5 309.9L166.0 308.1L181.4 305.2L194.5 301.6L215.9 293.3L230.2 285.5L239.1 279.6L251.0 270.1L260.6 260.6L268.3 251.0L275.4 240.3L283.8 224.3L287.3 215.3L292.1 199.3L295.1 184.4L296.8 167.8L296.8 141.0L295.7 129.1L292.7 111.8L289.1 98.2L282.6 80.9L276.0 68.4L265.9 53.5L257.6 44.0L248.7 35.7L236.8 26.8L217.7 16.1L193.3 7.1L174.9 3.0L146.3 0.0ZM109.5 15.5L139.2 15.5L152.9 17.8L163.6 21.4L174.3 26.8L185.0 34.5L198.7 49.4L205.2 59.5L210.0 69.0L217.1 88.6L220.7 103.5L223.1 118.4L224.3 136.8L224.9 137.4L224.9 173.1L224.3 173.7L223.7 186.8L221.3 202.9L217.7 218.3L213.6 231.4L208.2 243.9L202.3 254.6L194.5 265.3L179.7 279.6L172.5 284.4L163.0 289.1L152.9 292.7L141.0 295.1L135.0 295.7L109.5 295.7L108.9 295.1L108.3 60.7L108.9 60.1L108.9 16.1Z"/></symbol>
     <!-- Symbol A: kniven i solnedgangen -->
     <symbol id="sunknife" viewBox="0 0 1000 851.8"><path fill="currentColor" d="M387.4 835.4L415.2 842.8L439.0 846.8L467.6 850.1L484.0 850.1L484.8 850.9L520.1 850.9L520.9 850.1L541.4 849.3L580.7 843.6L612.6 835.4ZM196.6 724.0L228.5 753.5L247.3 768.2L268.6 782.1L731.4 782.1L752.7 768.2L771.5 753.5L803.4 724.0ZM120.4 617.5L134.3 643.7L149.1 666.7L159.7 680.6L840.3 680.6L861.6 650.3L879.6 617.5ZM915.6 516.0L872.2 526.6L822.3 535.6L778.9 540.5L757.6 541.4L756.8 542.2L734.6 542.2L733.8 543.0L199.0 543.0L194.1 542.2L186.7 538.9L172.8 543.0L157.2 543.0L156.4 542.2L90.1 540.5L99.1 569.2L105.7 584.8L894.3 584.8L900.9 569.2L908.3 546.3ZM202.3 510.2L738.7 510.2L739.6 509.4L768.2 508.6L825.6 502.0L883.7 490.6L936.1 475.8L977.9 461.1L999.2 452.1L980.3 443.9L952.5 434.1L930.4 427.5L896.0 419.3L841.9 410.3L801.0 406.2L788.7 406.2L787.9 405.4L774.8 405.4L774.0 404.6L202.3 404.6ZM169.5 404.6L36.0 408.7L35.2 409.5L10.6 409.5L3.3 430.0L0.0 450.5L0.0 464.4L1.6 477.5L4.9 490.6L10.6 505.3L35.2 505.3L36.0 506.1L169.5 510.2ZM77.8 370.2L77.8 375.1L175.3 371.8L185.1 375.9L198.2 371.8L774.8 371.8L775.6 372.6L811.6 374.3L855.9 379.2L886.2 384.1L923.8 392.3L921.4 363.6L912.4 319.4L901.7 284.2L884.5 242.4L865.7 207.2L842.8 172.8L818.2 142.5L793.6 117.1L767.4 94.2L729.7 67.2L692.9 45.9L666.7 33.6L623.3 18.0L584.8 8.2L541.4 1.6L514.3 0.8L513.5 0.0L467.6 0.8L433.3 4.9L393.9 13.1L352.2 26.2L318.6 40.1L283.4 59.0L255.5 77.0L228.5 97.5L206.4 117.1L171.2 154.8L147.4 186.7L123.7 226.0L108.9 257.2L97.5 286.7L86.0 326.0Z"/></symbol>
+<symbol id="emblem" viewBox="0 0 400 400">
+  <g transform="rotate(45 200 200)">
+    <rect x="70" y="192" width="318" height="16" rx="8"/>
+    <rect x="352" y="189" width="40" height="22" rx="6"/>
+    <path d="M70 182 L108 182 L108 218 L70 218 Z"/>
+    <path d="M72 214 L46 322 Q90 346 134 318 L106 214 Z"/>
+    <path d="M80 186 L89 112 L98 186 Z"/>
+  </g>
+  <g transform="rotate(-45 200 200)">
+    <rect x="14" y="186" width="130" height="30" rx="14"/>
+    <path d="M144 184 L318 184 Q366 186 388 204 Q352 226 300 228 L144 226 Z"/>
+    <rect x="144" y="178" width="10" height="54" rx="3"/>
+  </g>
+</symbol>
     <linearGradient id="steelG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e5e8"/><stop offset=".55" stop-color="#a9adb3"/><stop offset="1" stop-color="#7d8188"/></linearGradient>
     <linearGradient id="redG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b85a43"/><stop offset=".5" stop-color="#8e3426"/><stop offset="1" stop-color="#5e211b"/></linearGradient>
     <linearGradient id="emberG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b46a"/><stop offset=".6" stop-color="#e3683b"/><stop offset="1" stop-color="#b8402b"/></linearGradient>
@@ -151,6 +167,7 @@ footer svg{width:80px;height:25px;color:var(--muted)}
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#191330"/><stop offset=".45" stop-color="#3b2147"/><stop offset=".72" stop-color="#8a3a42"/><stop offset=".9" stop-color="#d4673d"/>
       </linearGradient>
+      <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b16a"/><stop offset=".65" stop-color="#e66a3c"/><stop offset="1" stop-color="#c2442c"/></linearGradient>
       <radialGradient id="glow" cx=".5" cy=".78" r=".5"><stop offset="0" stop-color="#f4a25a" stop-opacity=".55"/><stop offset="1" stop-color="#f4a25a" stop-opacity="0"/></radialGradient>
       <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2c45"/><stop offset="1" stop-color="#3a1f36"/></linearGradient>
       <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36203a"/><stop offset="1" stop-color="#24172a"/></linearGradient>
@@ -159,7 +176,10 @@ footer svg{width:80px;height:25px;color:var(--muted)}
     <rect width="1200" height="800" fill="url(#sky)"/>
     <rect width="1200" height="800" fill="url(#glow)"/>
     <g fill="#f3d9c4" opacity=".7"><circle cx="140" cy="90" r="1.6"/><circle cx="320" cy="160" r="1.2"/><circle cx="980" cy="70" r="1.8"/><circle cx="1080" cy="190" r="1.2"/><circle cx="760" cy="120" r="1.1"/><circle cx="520" cy="60" r="1.3"/><circle cx="60" cy="230" r="1"/></g>
-    <g id="sun"><use href="#sunknife" x="640" y="300" width="460" height="392" style="color:#e9763f"/></g>
+    <g id="sun">
+      <circle cx="870" cy="390" r="215" fill="url(#sunG)"/>
+      <use href="#emblem" x="700" y="210" width="340" height="340" fill="#1d1426" stroke="#f2a35e" stroke-opacity=".35" stroke-width="2"/>
+    </g>
     <path d="M0 610 L120 560 L210 585 L330 520 L430 575 L540 540 L640 590 L760 530 L880 575 L1000 520 L1110 560 L1200 540 L1200 800 L0 800Z" fill="url(#m1)"/>
     <path d="M0 640 L90 615 L200 650 L300 600 L380 625 L470 590 L590 640 L700 610 L820 650 L930 600 L1040 640 L1200 605 L1200 800 L0 800Z" fill="url(#m2)"/>
     <path d="M0 700 L140 668 L260 690 L400 655 L520 690 L660 664 L800 700 L940 670 L1080 695 L1200 672 L1200 800 L0 800Z" fill="url(#m3)"/>
@@ -207,7 +227,7 @@ footer svg{width:80px;height:25px;color:var(--muted)}
 
   <section class="band craft" id="om" aria-labelledby="ho">
     <div class="wrap about">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 1000 851.8"><use href="#sunknife"/></svg></div>
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="#emblem" fill="currentColor"/></svg></div>
       <div>
         <h2 id="ho">Om Duskblades</h2>
         <p class="lead">Duskblades er et lite knivverksted i Bergen. Knivene ble først laget til eget bruk i hverdagen, og etter hvert også til venner, jegere og fiskere.</p>
@@ -350,6 +370,10 @@ document.getElementById('copyMail').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(CONFIG.email);ok.textContent='E-postadressen er kopiert.';}
  catch(e){ok.textContent='Kunne ikke kopiere. Adressen er '+CONFIG.email;}
 });
+const scene=document.querySelector('svg.scene');
+const mq=window.matchMedia('(max-width:600px)');
+const fit=()=>{if(mq.matches){scene.setAttribute('viewBox','540 130 660 670');scene.setAttribute('preserveAspectRatio','xMidYMid meet');}else{scene.setAttribute('viewBox','0 0 1200 800');scene.setAttribute('preserveAspectRatio','xMidYMax slice');}};
+fit();mq.addEventListener?mq.addEventListener('change',fit):mq.addListener(fit);
 document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
