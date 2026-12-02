@@ -115,6 +115,9 @@ dl.spec dd{margin:0;text-align:right}
 footer{border-top:1px solid var(--line);padding:36px max(5vw,16px);color:var(--muted);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
 footer svg{width:80px;height:25px;color:var(--muted)}
+footer .fl{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer .fl a{color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+footer .fl a:hover{color:var(--ink)}
 
 @media(max-width:600px){
   .links{width:100%;justify-content:space-between}
@@ -269,6 +272,7 @@ footer svg{width:80px;height:25px;color:var(--muted)}
   <div class="wrap">
     <svg aria-hidden="true"><use href="#db"/></svg>
     <span>© <span id="yr">2026</span> Duskblades · Håndlaget i Bergen</span>
+    <span class="fl"><a id="igFoot" href="https://www.instagram.com/dusk.blades/">@dusk.blades</a><a id="mailFoot" href="mailto:post@duskblades.no">post@duskblades.no</a></span>
   </div>
 </footer>
 
@@ -367,6 +371,8 @@ const igUrl='https://www.instagram.com/'+encodeURIComponent(CONFIG.instagram)+'/
 const ig=document.getElementById('igLink');ig.href=igUrl;ig.textContent='@'+CONFIG.instagram;
 document.getElementById('igHero').href=igUrl;
 const ml=document.getElementById('mailLink');ml.href='mailto:'+CONFIG.email;ml.textContent=CONFIG.email;
+const igf=document.getElementById('igFoot');igf.href=igUrl;igf.textContent='@'+CONFIG.instagram;
+const mf=document.getElementById('mailFoot');mf.href='mailto:'+CONFIG.email;mf.textContent=CONFIG.email;
 const ok=document.getElementById('ok');
 document.getElementById('copyMail').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(CONFIG.email);ok.textContent='E-postadressen er kopiert.';}
