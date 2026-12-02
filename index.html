@@ -111,6 +111,23 @@ dl.spec dd{margin:0;text-align:right}
 .row .t{flex:1;display:flex;flex-direction:column}
 .row .t small{color:var(--muted);font-size:13px}
 .row .t a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.warranty{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
+.cover{list-style:none;padding:0;margin:22px 0 6px;display:grid;gap:12px}
+.cover li{border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 48px;background:var(--card);color:var(--muted);position:relative}
+.cover li::before{content:"";position:absolute;left:16px;top:17px;width:18px;height:18px;border-radius:50%;background:var(--ember);box-shadow:inset 0 0 0 5px var(--card)}
+.cover strong{display:block;color:var(--ink);font-weight:600}
+.wmail{color:var(--ember2);font-weight:600;overflow-wrap:anywhere}
+.wcard{margin:0;aspect-ratio:1.6;max-width:460px;width:100%;justify-self:center;border-radius:16px;padding:clamp(18px,3vw,28px);background:radial-gradient(120% 90% at 85% 10%,#e0643a33,transparent 60%),linear-gradient(150deg,#2a2236,#17131f);border:1px solid #f2a35e55;box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px;transform:rotate(-2deg)}
+.wc-top{display:flex;justify-content:space-between;align-items:center;color:var(--ember2);font:600 12px var(--fb);letter-spacing:.18em;text-transform:uppercase}
+.wc-top svg{width:56px;height:18px;color:var(--ink)}
+.wc-title{font:900 clamp(22px,3.4vw,30px) var(--fd);letter-spacing:.06em;margin-top:6px}
+.wc-sub{color:var(--muted);font-size:13px}
+.wc-lines{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 0;font-size:13px;color:var(--muted)}
+.wc-lines dd{margin:0;border-bottom:1px dashed #b3aab866;min-height:1.2em}
+.wc-note{font-size:11.5px;color:var(--muted);margin-top:auto;line-height:1.4}
+.wc-sign{align-self:flex-end;font-size:12px;color:var(--muted)}
+.wc-sign span{font:700 20px var(--fd);color:var(--ember2);margin-left:6px}
+@media(max-width:760px){.warranty{grid-template-columns:1fr}.wcard{transform:none}}
 .knife.more{display:flex;align-items:center;border-style:dashed}
 .knife.more .btn{display:inline-flex;margin-top:16px}
 .copy{font:500 14px var(--fb);background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
@@ -247,6 +264,29 @@ footer .fl a:hover{color:var(--ink)}
     </div>
   </section>
 
+  <section class="band" id="garanti" aria-labelledby="hg">
+    <div class="wrap warranty">
+      <div>
+        <h2 id="hg">Garanti</h2>
+        <p class="lead">Alle kniver fra Duskblades selges med garanti. Hvis noe av dette skjer ved normal bruk, reparerer eller erstatter jeg kniven:</p>
+        <ul class="cover">
+          <li><strong>Skaftet løsner</strong>Skaftplatene (scales) slipper fra bladet.</li>
+          <li><strong>Slira sprekker</strong>Kydex- eller Boltaron-slira får sprekk.</li>
+          <li><strong>Bladet knekker</strong>Bladet brekker under normal belastning.</li>
+        </ul>
+        <p class="lead">Send en e-post til <a class="wmail" href="mailto:post@duskblades.no">post@duskblades.no</a> med bilde av skaden, så finner vi en løsning.</p>
+      </div>
+      <figure class="wcard" aria-label="Garantikort fra Duskblades">
+        <div class="wc-top"><svg aria-hidden="true"><use href="#db"/></svg><span>Garantikort</span></div>
+        <div class="wc-title">DUSKBLADES</div>
+        <div class="wc-sub">Håndlaget i Bergen av Kristoffer Storemark</div>
+        <dl class="wc-lines"><dt>Modell</dt><dd></dd><dt>Kniv nr.</dt><dd></dd><dt>Kjøpsdato</dt><dd></dd></dl>
+        <p class="wc-note">Garantien dekker skaft som løsner, slire som sprekker og blad som knekker under normal bruk.</p>
+        <div class="wc-sign">Signert <span>DB</span></div>
+      </figure>
+    </div>
+  </section>
+
   <section class="band craft" id="om" aria-labelledby="ho">
     <div class="wrap about">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 400 400"><use href="#emblem" fill="currentColor"/></svg></div>
@@ -257,7 +297,7 @@ footer .fl a:hover{color:var(--ink)}
         <div class="facts">
           <div><strong>Bergen</strong>verkstedet</div>
           <div><strong>Små serier</strong>slippes i dropp</div>
-          <div><strong>Garanti</strong>på alle kniver</div>
+          <div><a href="#garanti" style="text-decoration:none"><strong>Garanti</strong>på alle kniver</a></div>
         </div>
       </div>
     </div>
