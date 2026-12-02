@@ -111,6 +111,8 @@ dl.spec dd{margin:0;text-align:right}
 .row .t{flex:1;display:flex;flex-direction:column}
 .row .t small{color:var(--muted);font-size:13px}
 .row .t a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.knife.more{display:flex;align-items:center;border-style:dashed}
+.knife.more .btn{display:inline-flex;margin-top:16px}
 .copy{font:500 14px var(--fb);background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
 .ok{font-size:14px;color:var(--ember2);min-height:1.4em}
 
@@ -284,7 +286,7 @@ footer .fl a:hover{color:var(--ink)}
 /* === REDIGER HER ===
    Bytt Instagram-navn og e-post til dine egne.
    Bilder: last opp bildet ved siden av index.html og skriv for eksempel img:'droppoint.jpg'.
-   Uten bilde vises en tegnet silhuett av kniven. */
+   Kniver uten bilde skjules til bildet er lagt inn. */
 const CONFIG={instagram:'dusk.blades',email:'post@duskblades.no'};
 
 const KNIVES=[
@@ -334,8 +336,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const grid=document.getElementById('grid');
 const filters=document.getElementById('filters');
 let cur='alle';
+const SHOWN=KNIVES.filter(k=>k.img);
+const MORE=`<article class="knife more"><div class="body"><h3>Flere modeller på vei</h3><p>Drop Point, Hybrid, Flåkniv og Wharncliffe i AEB-L slipes nå. Bilder og dropp kommer på Instagram først.</p><a class="btn sec" href="https://www.instagram.com/${encodeURIComponent(CONFIG.instagram)}/">Følg @${esc(CONFIG.instagram)}</a></div></article>`;
 const render=()=>{
- grid.innerHTML=KNIVES.filter(k=>cur==='alle'||k.type===cur).map(k=>{
+ grid.innerHTML=SHOWN.filter(k=>cur==='alle'||k.type===cur).map(k=>{
   const [lbl,cls]=STATUS[k.status]||STATUS.ask;
   const pic=k.img?`<img src="${esc(k.img)}" alt="${esc(k.name)}" loading="lazy">`:`<div class="ghost">${knifeSVG(k)}</div><span class="soonlbl">Bilde kommer snart</span>`;
   return `<article class="knife"><div class="pic">${pic}</div><div class="body">
@@ -343,9 +347,11 @@ const render=()=>{
    <p>${esc(k.text)}</p>
    <dl class="spec">${k.spec.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
   </div></article>`;
- }).join('');
+ }).join('')+(SHOWN.length<KNIVES.length&&cur==='alle'?MORE:'');
 };
-filters.innerHTML=TYPES.map(([v,l])=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('');
+const types=TYPES.filter(([v])=>v==='alle'||SHOWN.some(k=>k.type===v));
+if(types.length<3)filters.style.display='none';
+filters.innerHTML=types.map(([v,l])=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('');
 filters.addEventListener('click',e=>{
  const b=e.target.closest('.chip');if(!b)return;
  cur=b.dataset.v;
