@@ -1,6 +1,6 @@
 /* Knivverksted service worker: virker uten nett etter første besøk */
-const CACHE='knivverksted-v15';
-const CORE=['./','./index.html','./kv-local.js','./manifest.webmanifest','./icon-192.png','./icon-512.png',
+const CACHE='knivverksted-v16';
+const CORE=['./','./index.html','./kv-local.js','./kv-dxf.js','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './lib/jspdf.umd.min.js',
   './lib/polygon-clipping.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});

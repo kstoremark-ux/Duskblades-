@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Knivverksted">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="kv-local.js"></script>
+<script src="kv-dxf.js"></script>
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Knivverksted</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -196,6 +197,7 @@ details[hidden]{display:none}
     <button id="saveNew">Lagre som ny</button>
     <button id="pdf">PDF-mal 1:1</button>
     <button id="svg">SVG 1:1</button>
+    <button id="dxf" title="Kappelinjer for laser/vannskjærer, uten skaftplater">DXF</button>
   </div>
 
   <div class="layout">
@@ -251,6 +253,7 @@ details[hidden]{display:none}
     <button id="fSaveNew">Lagre som ny</button>
     <button id="fPdf">PDF 1:1 (alle deler)</button>
     <button id="fSvg">SVG deler 1:1</button>
+    <button id="fDxf" title="Kappelinjer for laser/vannskjærer, uten skaftplater">DXF</button>
   </div>
   <div class="layout">
     <section class="stage" aria-label="Forhåndsvisning av foldekniv">
@@ -302,6 +305,7 @@ details[hidden]{display:none}
     <button id="cSaveNew">Lagre som ny</button>
     <button id="cPdf">PDF 1:1 (alle deler)</button>
     <button id="cSvg">SVG deler 1:1</button>
+    <button id="cDxf" title="Kappelinjer for laser/vannskjærer, uten skaftplater">DXF</button>
   </div>
   <div class="layout">
     <section class="stage" aria-label="Forhåndsvisning av kampkniv">
@@ -342,6 +346,7 @@ details[hidden]{display:none}
     <button id="aPdfA4">PDF 1:1 (A4-ark)</button>
     <button id="aPdfA3">PDF 1:1 (A3)</button>
     <button id="aSvg">SVG 1:1</button>
+    <button id="aDxf" title="Kappelinjer for laser/vannskjærer, uten skaftplater">DXF</button>
   </div>
   <div class="layout">
     <section class="stage" aria-label="Forhåndsvisning av kampøks">
@@ -384,6 +389,7 @@ details[hidden]{display:none}
     <button id="bSaveNew">Lagre som ny</button>
     <button id="bPdf">PDF-mal 1:1</button>
     <button id="bSvg">SVG 1:1</button>
+    <button id="bDxf" title="Kappelinjer for laser/vannskjærer, uten skaftplater">DXF</button>
   </div>
   <div class="layout">
     <section class="stage" aria-label="Forhåndsvisning av brekkstang">
@@ -979,6 +985,20 @@ async function save(filename,data){
   try{const r=await dl.save({filename,data});if(r&&r.status==='saved')toast('Lagret '+filename)}
   catch(e){if(e&&e.code==='cancelled')return;toast('Filen ble ikke lagret. Prøv igjen.')}
 }
+function makeDXF(){
+  const g=build(P),PC=window.polygonClipping,ents=[];
+  const cl=a=>{const r=a.map(q=>[q[0],q[1]]);r.push([r[0][0],r[0][1]]);return r};
+  const circ=(cx,cy,R,n)=>{const o=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;o.push([cx+R*Math.cos(t),cy+R*Math.sin(t)])}o.push(o[0]);return o};
+  let solid=[[cl(g.pts)]];
+  if(PC){try{solid=PC.union(solid,g.ring?[[circ(g.ring.cx,g.ring.cy,g.ring.R,180)]]:[[cl(g.pts)]])}catch(e){}}
+  solid.forEach(pl=>pl.forEach(r=>ents.push({t:'poly',pts:r,closed:true})));
+  if(g.ring)ents.push({t:'circle',c:[g.ring.cx,g.ring.cy],r:g.ring.r});
+  g.pins.forEach(h=>ents.push({t:'circle',c:[h.x,h.y],r:h.d/2}));
+  if(g.lanyard){const h=g.lanyard;if(h.poly)ents.push({t:'poly',pts:h.poly,closed:true});else ents.push({t:'circle',c:[h.x,h.y],r:h.d/2})}
+  (g.cuts||[]).forEach(c=>ents.push({t:'poly',pts:c,closed:true}));
+  return KVDXF.write(ents,(P.name||'Kniv')+' – '+P.steel+' '+f1(P.thickness)+' mm');
+}
+document.getElementById('dxf').addEventListener('click',()=>{try{KVDXF.download(safeName()+'_kapp.dxf',makeDXF());toast('DXF lagret: stålet'+(P.tangType==='hidden'?' med stikktange, uten skaft':', uten skaftplater'))}catch(e){toast('DXF-filen kunne ikke lages')}});
 document.getElementById('svg').addEventListener('click',()=>save(safeName()+'_1til1.svg',new Blob([printSVG()],{type:'image/svg+xml'})));
 document.getElementById('pdf').addEventListener('click',()=>{let b;try{b=makePDF()}catch(e){toast('PDF-modulen lastet ikke. Bruk SVG i stedet.');return}save(safeName()+'_mal_1til1.pdf',b)});
 
@@ -2055,6 +2075,7 @@ let dl=null;
 async function save(filename,data){if(!dl){toast('Nedlasting er ikke tilgjengelig i denne visningen');return}
   try{const r=await dl.save({filename,data});if(r&&r.status==='saved')toast('Lagret '+filename)}catch(e){if(e&&e.code==='cancelled')return;toast('Filen ble ikke lagret. Prøv igjen.')}}
 $('fSvg').addEventListener('click',()=>save(safeName()+'_deler_1til1.svg',new Blob([partsSVG()],{type:'image/svg+xml'})));
+$('fDxf').addEventListener('click',()=>KVDXF.fromSVGAndSave(partsSVG(),safeName()+'_kapp.dxf',P.name||'Foldekniv'));
 $('fPdf').addEventListener('click',()=>{let b;try{b=makePDF()}catch(e){toast('PDF-modulen lastet ikke. Bruk SVG i stedet.');return}save(safeName()+'_1til1.pdf',b)});
 
 $('fPreset').addEventListener('change',e=>{const v=e.target.value;if(!PRESETS[v])return;P=clone(PRESETS[v]);currentId=null;syncInputs();render();storeDraft();renderSaved();toast('Startet fra '+PRESETS[v].name);e.target.value=''});
@@ -2517,6 +2538,7 @@ let dl=null;
 async function save(filename,data){if(!dl){toast('Nedlasting er ikke tilgjengelig i denne visningen');return}
   try{const r=await dl.save({filename,data});if(r&&r.status==='saved')toast('Lagret '+filename)}catch(e){if(e&&e.code==='cancelled')return;toast('Filen ble ikke lagret. Prøv igjen.')}}
 $('cSvg').addEventListener('click',()=>save(safeName()+'_deler_1til1.svg',new Blob([partsSVG()],{type:'image/svg+xml'})));
+$('cDxf').addEventListener('click',()=>KVDXF.fromSVGAndSave(partsSVG(),safeName()+'_kapp.dxf',P.name||'Kampkniv'));
 $('cPdf').addEventListener('click',()=>{let b;try{b=makePDF()}catch(e){toast('PDF-modulen lastet ikke. Bruk SVG i stedet.');return}save(safeName()+'_1til1.pdf',b)});
 $('cPreset').addEventListener('change',e=>{const v=e.target.value;if(!PRESETS[v])return;P=clone(PRESETS[v]);currentId=null;syncInputs();render();storeDraft();renderSaved();toast('Startet fra '+PRESETS[v].name);e.target.value=''});
 $('cName').addEventListener('input',e=>{P.name=e.target.value;storeDraft()});
@@ -3124,6 +3146,7 @@ const safeName=()=>(P.name||'kampoks').trim().replace(/[^\wæøåÆØÅ\- ]+/g,'
 $('aPdfA4').addEventListener('click',()=>{let b;try{b=makePDF('a4')}catch(e){toast('PDF-modulen lastet ikke. Bruk SVG i stedet.');return}save(safeName()+'_A4_1til1.pdf',b)});
 $('aPdfA3').addEventListener('click',()=>{let b;try{b=makePDF('a3')}catch(e){toast('PDF-modulen lastet ikke. Bruk SVG i stedet.');return}save(safeName()+'_A3_1til1.pdf',b)});
 $('aSvg').addEventListener('click',()=>save(safeName()+'_deler_1til1.svg',new Blob([partsSVG()],{type:'image/svg+xml'})));
+$('aDxf').addEventListener('click',()=>KVDXF.fromSVGAndSave(partsSVG(),safeName()+'_kapp.dxf',P.name||'Kampøks'));
 $('aPreset').addEventListener('change',e=>{const v=e.target.value;if(!PRESETS[v])return;pushUndo();P=clone(PRESETS[v]);currentId=null;sel=null;syncInputs();render();storeDraft();renderSaved();toast('Startet fra '+PRESETS[v].name);e.target.value=''});
 $('aName').addEventListener('input',e=>{P.name=e.target.value;storeDraft()});
 
@@ -3442,6 +3465,7 @@ let dl=null;
 async function save(filename,data){if(!dl){toast('Nedlasting er ikke tilgjengelig i denne visningen');return}
   try{const r=await dl.save({filename,data});if(r&&r.status==='saved')toast('Lagret '+filename)}catch(e){if(e&&e.code==='cancelled')return;toast('Filen ble ikke lagret. Prøv igjen.')}}
 $('bSvg').addEventListener('click',()=>save(safeName()+'_1til1.svg',new Blob([exportSVG()],{type:'image/svg+xml'})));
+$('bDxf').addEventListener('click',()=>KVDXF.fromSVGAndSave(exportSVG(),safeName()+'_kapp.dxf',P.name||'Brekkstang'));
 $('bPdf').addEventListener('click',()=>{let b;try{b=makePDF()}catch(e){toast('PDF-modulen lastet ikke. Bruk SVG i stedet.');return}save(safeName()+'_1til1.pdf',b)});
 $('bPreset').addEventListener('change',e=>{const v=e.target.value;if(!PRESETS[v])return;P=clone(PRESETS[v]);currentId=null;syncInputs();render();storeDraft();renderSaved();toast('Startet fra '+PRESETS[v].name);e.target.value=''});
 $('bName').addEventListener('input',e=>{P.name=e.target.value;storeDraft()});
