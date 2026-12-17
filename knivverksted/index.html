@@ -185,6 +185,7 @@ details[hidden]{display:none}
       <option value="wharn">Bruksskniv, wharncliffe</option>
       <option value="skra">Rett rygg, skrå spiss</option>
       <option value="tanto">Tanto</option>
+      <option value="fall">Rett ryggfall med falsk egg</option>
     </select>
     <div class="namebox"><input type="text" id="name" aria-label="Navn på designet" placeholder="Navn på designet" maxlength="60"></div>
     <button id="save" class="primary">Lagre</button>
@@ -420,7 +421,10 @@ const PRESETS0 = {
   skra:{name:'Rett rygg, skrå spiss', bladeLen:125,bladeH:32,thickness:5,grind:45,spineStyle:'angle',dropStart:80,tipH:48,bellyStart:58,tipShape:38,handleLen:115,handleH:27,handleDrop:0,handleBelly:1,bellyPos:55,handleArch:0.5,archPos:55,guard:1,thumbRamp:false,pins:2,pinD:6,pin1:14,pin2:84,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'80CrV2',endSlant:0,endCurve:5,endR:6,endFlare:3},
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
-const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
+const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',feStyle:'straight',feBow:0,spineBow:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
+PRESETS.fall=Object.assign(clone(PRESETS.skra),{name:'Rett ryggfall med falsk egg',bladeLen:160,bladeH:38,thickness:6,grind:68,spineStyle:'angle',dropStart:62,spineBow:0,tipH:28,bellyStart:62,tipShape:45,
+  grindEnd:62,falseEdge:true,feStyle:'straight',feLen:92,feBow:0,handleLen:125,handleH:30,handleDrop:0,handleBelly:0,handleArch:0,handleFront:2,guard:6,guardStyle:'round',
+  endSlant:-12,endCurve:2,endR:3,endFlare:5,pins:3,pinD:6,pin1:18,pin2:62,pin3:106,pinY:0,lanX:8,steel:'80CrV2',scaleOn:true,scaleT:4.5,scaleMat:'g10'});
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
 const STEELS = ['80CrV2','A8 mod','Sleipner','AEB-L','14C28N','12C27','Nitro-V','N690','MagnaCut','CPM 3V','O1','1095','Bladfjær (5160)'];
 
@@ -430,10 +434,11 @@ const SECTIONS = [
     {k:'bladeH',l:'Bladhøyde',min:15,max:50,step:0.5,u:'mm'},
     {k:'thickness',l:'Ståltykkelse',min:2,max:8,step:0.1,u:'mm'},
     {k:'grind',l:'Sliphøyde',min:20,max:100,step:1,u:'%',h:'Hvor høyt flatslipen går opp mot ryggen'},
-    {k:'grindEnd',l:'Sliplinjen møter ryggen',min:0,max:80,step:0.5,u:'mm bak spissen',h:'0 = sliplinjen går helt ut i spissen. Høyere = den møter ryggen lenger bak',when:p=>p.spineStyle!=='tanto'}
+    {k:'grindEnd',l:'Sliplinjen ender',min:0,max:100,step:0.5,u:'mm bak spissen',h:'Der sliplinjen møter ryggen, eller går over i den falske eggen hvis den er på. 0 = helt ut i spissen',when:p=>p.spineStyle!=='tanto'}
   ]},
   {t:'Rygg og spiss', open:true, f:[
     {k:'spineStyle',l:'Ryggform',type:'select',opts:[['straight','Rett hele veien'],['angle','Rett, så skarpt knekk ned'],['drop','Drop point (buet)'],['clip','Clip point (hulet)'],['tanto','Tanto']]},
+    {k:'spineBow',l:'Bue på ryggfallet',min:-10,max:10,step:0.5,u:'mm',h:'0 = helt rett fall ned mot spissen. Pluss = buer ut, minus = hulet inn',when:p=>p.spineStyle==='angle'},
     {k:'dropStart',l:'Ryggen faller fra',min:20,max:97,step:1,u:'%',h:'Andel av bladlengden før ryggen begynner å falle',when:p=>p.spineStyle!=='straight'},
     {k:'tipH',l:'Spisshøyde',min:0,max:100,step:1,u:'%',h:'0 = spissen i egglinjen, 100 = i rygglinjen'},
     {k:'bellyStart',l:'Buken starter',min:30,max:98,step:1,u:'%',h:'Tanto: hvor knekket i eggen sitter. Ellers: hvor langt ut eggen er rett før den bues opp'},
@@ -448,8 +453,10 @@ const SECTIONS = [
   ]},
   {t:'Falsk egg', open:false, f:[
     {k:'falseEdge',l:'Falsk egg på ryggen',type:'check'},
-    {k:'feLen',l:'Lengde fra spissen',min:5,max:150,step:0.5,u:'mm',when:p=>p.falseEdge},
-    {k:'feW',l:'Bredde ned fra ryggen',min:0.5,max:12,step:0.5,u:'mm',h:'Hvor langt ned på bladsiden den falske eggen slipes',when:p=>p.falseEdge}
+    {k:'feStyle',l:'Form',type:'select',opts:[['straight','Rett linje til spissen'],['follow','Følger ryggen']],h:'Rett linje: starter på ryggen og går rett til spissen, bredest der ryggen knekker ned',when:p=>p.falseEdge},
+    {k:'feLen',l:'Start fra spissen',min:5,max:150,step:0.5,u:'mm',h:'Hvor langt bak spissen den falske eggen starter. Legg starten før knekket i ryggen',when:p=>p.falseEdge},
+    {k:'feBow',l:'Bue på linjen',min:-4,max:6,step:0.5,u:'mm',h:'0 = rett. Pluss = buer ned og gir bredere falsk egg, minus = buer opp',when:p=>p.falseEdge&&(p.feStyle||'straight')==='straight'},
+    {k:'feW',l:'Bredde ned fra ryggen',min:0.5,max:12,step:0.5,u:'mm',h:'Hvor langt ned på bladsiden den falske eggen slipes',when:p=>p.falseEdge&&p.feStyle==='follow'}
   ]},
   {t:'Skaft', open:false, f:[
     {k:'handleLen',l:'Skaftlengde',min:70,max:140,step:1,u:'mm'},
@@ -565,7 +572,8 @@ function build(p){
   const sL=p.spineStyle==='straight'?L:clamp(p.dropStart/100,0.05,0.95)*L, d=L-sL;
   if(p.spineStyle==='straight'){pts.push([L,tipY])}
   else{pts.push([sL,0]);
-    if(p.spineStyle==='angle'||p.spineStyle==='tanto')pts.push([L,tipY]);
+    if(p.spineStyle==='tanto'||(p.spineStyle==='angle'&&!p.spineBow))pts.push([L,tipY]);
+    else if(p.spineStyle==='angle'){const vl=Math.hypot(d,tipY)||1,nx=tipY/vl,ny=-d/vl,b=p.spineBow*1.333;pts.push(...cubic([sL,0],[sL+d/3+nx*b,tipY/3+ny*b],[sL+2*d/3+nx*b,2*tipY/3+ny*b],[L,tipY],24))}
     else if(p.spineStyle==='drop')pts.push(...cubic([sL,0],[sL+0.55*d,0],[L-0.2*d,tipY*0.55],[L,tipY],32));
     else pts.push(...cubic([sL,0],[sL+0.45*d,tipY*0.8],[L-0.15*d,tipY],[L,tipY],32));
   }
@@ -680,16 +688,20 @@ function build(p){
   const spArr=pts.slice(spS,tipIdx+1),edArr=edge.slice().reverse();
   const interp=(arr,x)=>{if(x<=arr[0][0])return arr[0][1];for(let i=1;i<arr.length;i++){if(arr[i][0]>=x){const a=arr[i-1],b=arr[i],t=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*t}}return arr[arr.length-1][1]};
   const spY=x=>interp(spArr,x),edY=x=>interp(edArr,x);
-  if(!tanto){const ge=clamp(p.grindEnd??0,0,L*0.6);
-    if(ge<0.5){for(let x=e0+10;x<L-1;x+=2){const t=smooth((x-bL*0.95)/(L-bL*0.95));grind.push([x,gY+(tipY-gY)*t])}grind.push([L,tipY])}
-    else{const xE=L-ge,yE=spY(xE),xs=Math.max(e0+10,Math.min(bL*0.95,xE-12));
-      for(let x=e0+10;x<xE;x+=2){const t=smooth((x-xs)/((xE-xs)||1));grind.push([x,Math.max(gY+(yE-gY)*t,spY(x))])}
-      grind.push([xE,yE])}}
   // falsk egg
   let fe=null;
-  if(p.falseEdge){const fl=clamp(p.feLen??40,5,L-e0-5),xs=L-fl,w=p.feW??3,ramp=Math.min(8,fl*0.3);fe=[[xs,spY(xs)]];
-    for(let x=xs+0.5;x<L-0.5;x+=1){const o=w*smooth((x-xs)/ramp)*Math.sqrt(clamp((L-x)/(L-xs),0,1));const sy=spY(x);fe.push([x,Math.min(sy+o,(sy+edY(x))/2)])}
+  if(p.falseEdge){const fl=clamp(p.feLen??40,5,L-e0-5),xs=L-fl;fe=[[xs,spY(xs)]];
+    if((p.feStyle||'straight')==='straight'){const y0=spY(xs),bw=p.feBow||0;
+      for(let x=xs+0.5;x<L-0.5;x+=1){const t=(x-xs)/(L-xs),sy=spY(x);fe.push([x,clamp(y0+(tipY-y0)*t+bw*4*t*(1-t),sy,(sy+edY(x))/2)])}}
+    else{const w=p.feW??3,ramp=Math.min(8,fl*0.3);
+      for(let x=xs+0.5;x<L-0.5;x+=1){const o=w*smooth((x-xs)/ramp)*Math.sqrt(clamp((L-x)/(L-xs),0,1));const sy=spY(x);fe.push([x,Math.min(sy+o,(sy+edY(x))/2)])}}
     fe.push([L,tipY])}
+  const topY=x=>fe&&x>=fe[0][0]?Math.max(interp(fe,x),spY(x)):spY(x);
+  if(!tanto){const ge=clamp(p.grindEnd??0,0,L*0.6);
+    if(ge<0.5){for(let x=e0+10;x<L-1;x+=2){const t=smooth((x-bL*0.95)/(L-bL*0.95));grind.push([x,Math.max(gY+(tipY-gY)*t,topY(x))])}grind.push([L,tipY])}
+    else{const xE=L-ge,yE=topY(xE),xs=Math.max(e0+10,Math.min(bL*0.95,xE-12));
+      for(let x=e0+10;x<xE;x+=2){const t=smooth((x-xs)/((xE-xs)||1));grind.push([x,Math.max(gY+(yE-gY)*t,topY(x))])}
+      grind.push([xE,yE])}}
   // jimping
   const jimp=[];if(p.thumbRamp){for(let x=-9;x<=6;x+=2.5){const y=x<6?hTop(x):0;jimp.push([x,y,x,y+1.6])}}
 
@@ -1130,7 +1142,7 @@ function k3dBlade(g,T0){
   const SEG=[4,4,8],R=SEG[0]+SEG[1]+SEG[2]+1;const pos=[],idx=[];
   cols.forEach(x=>{
     const tip=x>=L;let ys=tip?g.tipY:k3dInterp(sp,x),ye=tip?g.tipY:k3dInterp(edAsc,x);if(ye<ys)ye=ys;
-    let yg=x<=grEnd?Math.max(k3dInterp(gr,x),ys):ys;yg=Math.min(yg,ye);
+    let yg=x<=grEnd?Math.max(k3dInterp(gr,x),ys):(fe&&x>=fe[0][0]?Math.max(k3dInterp(fe,x),ys):ys);yg=Math.min(yg,ye);
     let yf=ys;if(fe&&x>=fe[0][0])yf=Math.min(Math.max(k3dInterp(fe,x),ys),yg);
     const th=y=>{let t=T0;if(y>yg)t=T0+(te-T0)*((y-yg)/((ye-yg)||1));if(fe&&y<yf){const tq=tf+(T0-tf)*((y-ys)/((yf-ys)||1));t=Math.min(t,tq)}return Math.max(t,te)};
     const rows=[];const seg=(a,b,n,last)=>{for(let i=0;i<n;i++)rows.push(a+(b-a)*i/n);if(last)rows.push(b)};
