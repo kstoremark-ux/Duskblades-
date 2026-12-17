@@ -124,6 +124,18 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:28px;margin:0
 .fith{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600}
 details[hidden]{display:none}
 @media (min-width:901px){.stage{position:sticky;top:12px;z-index:2}.board svg,#tabAxe .board svg{max-height:max(300px,calc(100vh - 250px))}}
+.k3d{height:min(62vh,560px);background:radial-gradient(ellipse at 50% 40%,#1c3f6b,#0b2340);touch-action:none}
+@media (max-width:900px){.k3d{height:42vh}}
+.k3d canvas{display:block}
+.k3dmsg{color:var(--bp-dim);font-family:var(--f-mono);font-size:12px;letter-spacing:1px;margin:0;padding:48px 16px;text-align:center}
+.k3dseg button[aria-pressed="true"],.k3dopts button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.k3dopts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.k3dopts[hidden]{display:none}
+.k3dopts button{min-height:36px;padding:0 12px;font-size:13px}
+.k3dopts select{min-height:36px}
+.k3dt{display:flex;align-items:center;gap:8px;font-weight:500}
+.k3dt input{width:110px}
+.k3dt output{font-family:var(--f-mono);font-size:13px;color:var(--accent);min-width:52px}
 #tabAxe .board svg{max-height:74vh}
 #aView.dragmode{touch-action:none;-webkit-user-select:none;user-select:none}
 #view.dragmode{touch-action:none;-webkit-user-select:none;user-select:none}
@@ -190,8 +202,20 @@ details[hidden]{display:none}
         <span class="sep" aria-hidden="true"></span>
         <button type="button" id="kUndo" disabled>Angre</button>
       </div>
+      <div class="seg k3dseg" role="group" aria-label="Visning">
+        <button type="button" data-k3d="0" aria-pressed="true">Tegning</button>
+        <button type="button" data-k3d="1" aria-pressed="false">360°</button>
+      </div>
+      <div class="k3dopts" id="k3dOpts" hidden>
+        <label class="check"><input type="checkbox" id="k3dScales"> Skaftplater</label>
+        <label class="k3dt">Tykkelse <input type="range" id="k3dScaleT" min="1.5" max="10" step="0.5"> <output id="k3dScaleTo"></output></label>
+        <select id="k3dMat" aria-label="Materiale på skaftplatene"></select>
+        <button type="button" id="k3dSpin" aria-pressed="false">Snurr</button>
+        <button type="button" id="k3dReset">Midtstill</button>
+      </div>
       <div class="board">
         <span class="tag" id="kTag">SIDEVISNING · RUTE 10 MM</span>
+        <div class="k3d" id="k3d" hidden></div>
         <svg id="view" role="img" aria-label="Forhåndsvisning av kniven med mål"></svg>
       </div>
       <div class="specs" aria-live="polite">
@@ -396,7 +420,7 @@ const PRESETS0 = {
   skra:{name:'Rett rygg, skrå spiss', bladeLen:125,bladeH:32,thickness:5,grind:45,spineStyle:'angle',dropStart:80,tipH:48,bellyStart:58,tipShape:38,handleLen:115,handleH:27,handleDrop:0,handleBelly:1,bellyPos:55,handleArch:0.5,archPos:55,guard:1,thumbRamp:false,pins:2,pinD:6,pin1:14,pin2:84,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'80CrV2',endSlant:0,endCurve:5,endR:6,endFlare:3},
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
-const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3},PRESETS0[k]));
+const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10'},PRESETS0[k]));
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
 const STEELS = ['80CrV2','A8 mod','Sleipner','AEB-L','14C28N','12C27','Nitro-V','N690','MagnaCut','CPM 3V','O1','1095','Bladfjær (5160)'];
 
@@ -665,7 +689,7 @@ function build(p){
   for(const q of pts){minX=Math.min(minX,q[0]);maxX=Math.max(maxX,q[0]);minY=Math.min(minY,q[1]);maxY=Math.max(maxY,q[1])}
   if(ring){minX=Math.min(minX,ring.cx-ring.R);minY=Math.min(minY,ring.cy-ring.R);maxY=Math.max(maxY,ring.cy+ring.R);maxX=Math.max(maxX,ring.cx+ring.R)}
   let edgeLen=0;for(let i=1;i<edge.length;i++)edgeLen+=Math.hypot(edge[i][0]-edge[i-1][0],edge[i][1]-edge[i-1][1]);
-  return {fe,yokote,pts,ring,scale,pins,cuts,cutArea,grind,jimp,lanyard,edge,tipY,minX,maxX,minY,maxY,L,H,hl,overall:maxX-minX,edgeLen,tipIdx,sL,bL,gY,e0,hTop,hBot,cap,guardY:Math.max(He,hh)+p.guard,xGrind:(e0+bL)/2};
+  return {sp:spArr,fe,yokote,pts,ring,scale,pins,cuts,cutArea,grind,jimp,lanyard,edge,tipY,minX,maxX,minY,maxY,L,H,hl,overall:maxX-minX,edgeLen,tipIdx,sL,bL,gY,e0,hTop,hBot,cap,guardY:Math.max(He,hh)+p.guard,xGrind:(e0+bL)/2};
 }
 
 /* ---------- vekt via rasterisering ---------- */
@@ -750,7 +774,7 @@ function render(){
   svg.dataset.vb=[vx,vy,vw,vh].join(',');
   svg.innerHTML=`<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${bp}"/>${gl}${knifeSVG(g,ink,bp,dim,acc,0.45,true)}${kMode!=='slide'?dotsSVG(g,vw,ink,acc,bp):''}`;
   svg.classList.toggle('dragmode',kMode!=='slide');
-  lastG=g;renderSel();
+  lastG=g;renderSel();if(K3D.on)k3dQueue();
   // tall
   document.getElementById('sTot').textContent=f1(g.overall)+' mm';
   document.getElementById('sEdge').textContent=f1(g.edgeLen)+' mm';
@@ -1009,6 +1033,125 @@ function renderSel(){
     const st=e.shiftKey?5:0.5;kPushUndo();kApply(kSelId,[m[0]*st,m[1]*st]);kAfter()});
   document.querySelectorAll('[data-kmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kmode===kMode)));
   new ResizeObserver(()=>{if(!kDrag)render()}).observe(svg);
+})();
+
+/* ---------- 360°-visning (fast kniv) ---------- */
+const K3D={on:false,ready:false,loading:false,T:null,scene:null,cam:null,ren:null,ctl:null,group:null,raf:0,pending:false,fitted:false};
+const SCALEMAT={g10:{l:'G10 svart',c:0x1c1d1f,r:0.55},g10red:{l:'G10 rød',c:0x7a1f1d,r:0.5},micarta:{l:'Micarta grønn',c:0x48533a,r:0.7},coyote:{l:'Coyote',c:0x8b6d4b,r:0.6},wood:{l:'Valnøtt',c:0x5b3a22,r:0.65},birch:{l:'Bjørk',c:0xc9a36c,r:0.6}};
+function k3dEl(id){return document.getElementById(id)}
+async function k3dLoad(){
+  if(K3D.ready||K3D.loading)return;K3D.loading=true;
+  const box=k3dEl('k3d');box.innerHTML='<p class="k3dmsg">Laster 3D …</p>';
+  try{
+    const T=await import('./lib/three.module.min.js');
+    const {OrbitControls}=await import('./lib/OrbitControls.js');
+    const {RoomEnvironment}=await import('./lib/RoomEnvironment.js');
+    K3D.T=T;box.innerHTML='';
+    const ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setClearColor(0x000000,0);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+    ren.toneMapping=T.ACESFilmicToneMapping;ren.outputColorSpace=T.SRGBColorSpace;box.appendChild(ren.domElement);
+    const scene=new T.Scene();
+    const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+    const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(80,140,160);scene.add(dl);
+    const dl2=new T.DirectionalLight(0xbfd4ff,0.6);dl2.position.set(-120,-60,-100);scene.add(dl2);
+    const cam=new T.PerspectiveCamera(30,1,1,5000);
+    const ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.dampingFactor=0.08;ctl.autoRotateSpeed=2.2;ctl.enablePan=true;
+    Object.assign(K3D,{scene,cam,ren,ctl,ready:true});
+    new ResizeObserver(()=>{if(K3D.on)k3dSize()}).observe(box);
+    k3dSize();k3dRebuild();k3dLoop();
+  }catch(e){box.innerHTML='<p class="k3dmsg">3D-visningen kunne ikke lastes på denne enheten.</p>'}
+  K3D.loading=false;
+}
+function k3dSize(){const box=k3dEl('k3d'),w=box.clientWidth||600,h=box.clientHeight||300;K3D.ren.setSize(w,h,false);K3D.ren.domElement.style.width='100%';K3D.ren.domElement.style.height='100%';K3D.cam.aspect=w/h;K3D.cam.updateProjectionMatrix()}
+function k3dLoop(){cancelAnimationFrame(K3D.raf);const tick=()=>{if(!K3D.on)return;K3D.ctl.update();K3D.ren.render(K3D.scene,K3D.cam);K3D.raf=requestAnimationFrame(tick)};tick()}
+function k3dQueue(){if(!K3D.on||!K3D.ready||K3D.pending)return;K3D.pending=true;requestAnimationFrame(()=>{K3D.pending=false;k3dRebuild()})}
+
+/* polygon-hjelpere */
+function k3dRing(a){const r=a.map(q=>[q[0],q[1]]);const f=r[0],l=r[r.length-1];if(f[0]!==l[0]||f[1]!==l[1])r.push([f[0],f[1]]);return r}
+function k3dCircle(cx,cy,r,n){const o=[];n=n||40;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}o.push(o[0]);return o}
+function k3dHolePoly(h){return h.poly?k3dRing(h.poly):k3dCircle(h.x,h.y,h.d/2,36)}
+function k3dShapes(mp){const T=K3D.T,out=[];
+  mp.forEach(pl=>{const sh=new T.Shape();pl[0].forEach((q,i)=>i?sh.lineTo(q[0],-q[1]):sh.moveTo(q[0],-q[1]));
+    pl.slice(1).forEach(h=>{const pa=new T.Path();h.forEach((q,i)=>i?pa.lineTo(q[0],-q[1]):pa.moveTo(q[0],-q[1]));sh.holes.push(pa)});out.push(sh)});return out}
+function k3dInterp(arr,x){if(!arr.length)return 0;if(x<=arr[0][0])return arr[0][1];for(let i=1;i<arr.length;i++){if(arr[i][0]>=x){const a=arr[i-1],b=arr[i],t=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*t}}return arr[arr.length-1][1]}
+
+/* bladet fra plunge til spiss: rutenett med ekte tykkelse (slip og falsk egg) */
+function k3dBlade(g,T0){
+  const T=K3D.T,x0=g.e0+1.5,L=g.L,te=Math.min(0.25,T0*0.1),tf=T0*0.3;
+  const sp=g.sp,edAsc=g.edge.slice().reverse(),gr=g.grind,grEnd=gr[gr.length-1][0],fe=g.fe;
+  const cols=[];for(let x=x0;x<L-0.25;x+=0.5)cols.push(x);cols.push(L);
+  const SEG=[4,4,8],R=SEG[0]+SEG[1]+SEG[2]+1;const pos=[],idx=[];
+  cols.forEach(x=>{
+    const tip=x>=L;let ys=tip?g.tipY:k3dInterp(sp,x),ye=tip?g.tipY:k3dInterp(edAsc,x);if(ye<ys)ye=ys;
+    let yg=x<=grEnd?Math.max(k3dInterp(gr,x),ys):ys;yg=Math.min(yg,ye);
+    let yf=ys;if(fe&&x>=fe[0][0])yf=Math.min(Math.max(k3dInterp(fe,x),ys),yg);
+    const th=y=>{let t=T0;if(y>yg)t=T0+(te-T0)*((y-yg)/((ye-yg)||1));if(fe&&y<yf){const tq=tf+(T0-tf)*((y-ys)/((yf-ys)||1));t=Math.min(t,tq)}return Math.max(t,te)};
+    const rows=[];const seg=(a,b,n,last)=>{for(let i=0;i<n;i++)rows.push(a+(b-a)*i/n);if(last)rows.push(b)};
+    seg(ys,yf,SEG[0]);seg(yf,yg,SEG[1]);seg(yg,ye,SEG[2],true);
+    rows.forEach(y=>{const t=tip?te:th(y);pos.push(x,-y,t/2, x,-y,-t/2)});
+  });
+  const C=cols.length,v=(c,r,s)=>(c*R+r)*2+s;
+  for(let c=0;c<C-1;c++){for(let r=0;r<R-1;r++){
+    idx.push(v(c,r,0),v(c+1,r,0),v(c,r+1,0), v(c+1,r,0),v(c+1,r+1,0),v(c,r+1,0));
+    idx.push(v(c,r,1),v(c,r+1,1),v(c+1,r,1), v(c+1,r,1),v(c,r+1,1),v(c+1,r+1,1));}
+    idx.push(v(c,0,0),v(c,0,1),v(c+1,0,0), v(c+1,0,0),v(c,0,1),v(c+1,0,1));
+    const e=R-1;idx.push(v(c,e,0),v(c+1,e,0),v(c,e,1), v(c+1,e,0),v(c+1,e,1),v(c,e,1));}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+  return {geo,x0};
+}
+
+function k3dRebuild(){
+  if(!K3D.ready)return;const T=K3D.T,PC=window.polygonClipping,p=P,g=build(P),Tk=p.thickness;
+  if(K3D.group){K3D.scene.remove(K3D.group);K3D.group.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  const grp=new T.Group();K3D.group=grp;
+  const steelMat=new T.MeshStandardMaterial({color:0xc3c8cf,metalness:1,roughness:0.3,side:T.DoubleSide});
+  try{
+    let solid=[[k3dRing(g.pts)]];
+    if(g.ring){solid=PC.union(solid,[[k3dCircle(g.ring.cx,g.ring.cy,g.ring.R,96)]]);solid=PC.difference(solid,[[k3dCircle(g.ring.cx,g.ring.cy,g.ring.r,96)]])}
+    const holes=g.pins.map(k3dHolePoly).concat(g.lanyard?[k3dHolePoly(g.lanyard)]:[]).map(r=>[r]);
+    let steel=holes.length?PC.difference(solid,...holes):solid;
+    if(g.cuts&&g.cuts.length)steel=PC.difference(steel,...g.cuts.map(c=>[k3dRing(c)]));
+    const bl=k3dBlade(g,Tk);
+    const back=[[[[-2000,-2000],[bl.x0,-2000],[bl.x0,2000],[-2000,2000],[-2000,-2000]]]];
+    const flat=PC.intersection(steel,back);
+    const eg=new T.ExtrudeGeometry(k3dShapes(flat),{depth:Tk,bevelEnabled:false,curveSegments:24});eg.translate(0,0,-Tk/2);
+    grp.add(new T.Mesh(eg,steelMat));
+    grp.add(new T.Mesh(bl.geo,steelMat));
+    if(p.scaleOn){
+      const st=p.scaleT||4,m=SCALEMAT[p.scaleMat]||SCALEMAT.g10,front=-4,left=g.ring?-g.hl:-2000;
+      let sc=PC.intersection(solid,[[[[left,-2000],[front,-2000],[front,2000],[left,2000],[left,-2000]]]]);
+      if(holes.length)sc=PC.difference(sc,...holes);
+      const bv=Math.min(0.8,st*0.25);
+      const sg=new T.ExtrudeGeometry(k3dShapes(sc),{depth:Math.max(st-2*bv,0.2),bevelEnabled:true,bevelThickness:bv,bevelSize:bv*0.9,bevelOffset:-bv*0.9,bevelSegments:3,curveSegments:24});
+      const smat=new T.MeshStandardMaterial({color:m.c,metalness:0.05,roughness:m.r});
+      const s1=new T.Mesh(sg,smat);s1.position.z=Tk/2+bv;grp.add(s1);
+      const s2=new T.Mesh(sg,smat);s2.position.z=-Tk/2-st+bv;grp.add(s2);
+      const brass=new T.MeshStandardMaterial({color:0xc9a24a,metalness:1,roughness:0.28});
+      g.pins.forEach(pn=>{const c=new T.Mesh(new T.CylinderGeometry(pn.d/2-0.05,pn.d/2-0.05,Tk+2*st-0.1,32),brass);c.rotation.x=Math.PI/2;c.position.set(pn.x,-pn.y,0);grp.add(c)});
+    }
+  }catch(e){console.warn('3D',e)}
+  const cx=(g.minX+g.maxX)/2,cy=-(g.minY+g.maxY)/2;grp.position.set(-cx,-cy,0);
+  K3D.scene.add(grp);
+  if(!K3D.fitted)k3dFit(g);
+}
+function k3dFit(g){g=g||build(P);const vf=K3D.cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*K3D.cam.aspect);const d=Math.max(((g.maxX-g.minX)+16)/2/Math.tan(hf),((g.maxY-g.minY)+16)/2/Math.tan(vf))*1.1;
+  K3D.cam.position.set(d*0.35,d*0.18,d*0.92);K3D.ctl.target.set(0,0,0);K3D.cam.near=d/50;K3D.cam.far=d*20;K3D.cam.updateProjectionMatrix();K3D.ctl.update();K3D.fitted=true}
+function k3dSync(){const o=k3dEl('k3dScales');if(!o)return;o.checked=!!P.scaleOn;k3dEl('k3dScaleT').value=P.scaleT||4;k3dEl('k3dScaleTo').textContent=f1(P.scaleT||4)+' mm';k3dEl('k3dMat').value=P.scaleMat||'g10';
+  k3dEl('k3dScaleT').disabled=k3dEl('k3dMat').disabled=!P.scaleOn}
+function k3dSet(on){
+  K3D.on=on;try{localStorage.setItem('kv_k3d',on?'1':'0')}catch(e){}
+  document.querySelectorAll('[data-k3d]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.k3d==='1')===on)));
+  k3dEl('view').style.display=on?'none':'';k3dEl('k3d').hidden=!on;k3dEl('k3dOpts').hidden=!on;
+  k3dEl('kTag').textContent=on?'360° · DRA FOR Å SNU · KLYP FOR ZOOM':'SIDEVISNING · RUTE 10 MM';
+  if(on){k3dSync();if(!K3D.ready)k3dLoad();else{k3dSize();k3dRebuild();k3dLoop()}}else{cancelAnimationFrame(K3D.raf);render()}
+}
+(function(){
+  const sel=k3dEl('k3dMat');sel.innerHTML=Object.keys(SCALEMAT).map(k=>`<option value="${k}">${SCALEMAT[k].l}</option>`).join('');
+  document.querySelectorAll('[data-k3d]').forEach(b=>b.addEventListener('click',()=>k3dSet(b.dataset.k3d==='1')));
+  k3dEl('k3dScales').addEventListener('change',e=>{P.scaleOn=e.target.checked;k3dSync();storeDraft();k3dQueue()});
+  k3dEl('k3dScaleT').addEventListener('input',e=>{P.scaleT=parseFloat(e.target.value);k3dSync();storeDraft();k3dQueue()});
+  sel.addEventListener('change',e=>{P.scaleMat=e.target.value;storeDraft();k3dQueue()});
+  k3dEl('k3dSpin').addEventListener('click',e=>{if(!K3D.ready)return;K3D.ctl.autoRotate=!K3D.ctl.autoRotate;e.currentTarget.setAttribute('aria-pressed',String(K3D.ctl.autoRotate))});
+  k3dEl('k3dReset').addEventListener('click',()=>{if(K3D.ready)k3dFit()});
 })();
 
 /* ---------- oppstart ---------- */
