@@ -183,7 +183,7 @@ details[hidden]{display:none}
 
   <div class="layout">
     <section class="stage" aria-label="Forhåndsvisning">
-      <div class="seg kmodebar" role="group" aria-label="Justering">
+      <div class="seg kmodebar" role="group" aria-label="Justering" hidden>
         <button type="button" data-kmode="both" aria-pressed="true">Begge</button>
         <button type="button" data-kmode="dots" aria-pressed="false">Prikker</button>
         <button type="button" data-kmode="slide" aria-pressed="false">Skyvebrytere</button>
@@ -192,7 +192,7 @@ details[hidden]{display:none}
       </div>
       <div class="board">
         <span class="tag" id="kTag">SIDEVISNING · RUTE 10 MM</span>
-        <svg id="view" role="img" aria-label="Forhåndsvisning av kniven med mål. Dra prikkene for å endre formen."></svg>
+        <svg id="view" role="img" aria-label="Forhåndsvisning av kniven med mål"></svg>
       </div>
       <div class="specs" aria-live="polite">
         <div><span>Totallengde</span><b id="sTot">–</b></div>
@@ -894,7 +894,7 @@ document.getElementById('saveNew').addEventListener('click',()=>doSave(true));
 
 
 /* ---------- prikker: dra punkter i tegningen (synket med skyvebryterne) ---------- */
-let kMode='both';try{kMode=localStorage.getItem('kv_kmode')||'both'}catch(e){}
+let kMode='slide';
 if(!['both','dots','slide'].includes(kMode))kMode='both';
 let lastG=null,frozenVB=null,kDrag=null,kSelId=null;const kUndo=[];
 const FIELD={};SECTIONS.forEach(s=>s.f.forEach(f=>FIELD[f.k]=f));
@@ -981,7 +981,7 @@ function renderSel(){
     kDrag=null;frozenVB=null;svg.classList.remove('dragging');render();storeDraft()};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   document.getElementById('kUndo').addEventListener('click',()=>{const s=kUndo.pop();if(!s)return;const nm=P.name;P=JSON.parse(s);P.name=nm;document.getElementById('kUndo').disabled=!kUndo.length;kAfter();toast('Angret')});
-  const setMode=m=>{kMode=m;try{localStorage.setItem('kv_kmode',m)}catch(e){}
+  const setMode=m=>{m='slide';kMode=m;try{localStorage.setItem('kv_kmode',m)}catch(e){}
     document.querySelectorAll('[data-kmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kmode===m)));
     if(m==='slide')kSelId=null;syncOutputs();render()};
   document.querySelectorAll('[data-kmode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.kmode)));
