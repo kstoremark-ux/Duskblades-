@@ -396,7 +396,7 @@ const PRESETS0 = {
   skra:{name:'Rett rygg, skrå spiss', bladeLen:125,bladeH:32,thickness:5,grind:45,spineStyle:'angle',dropStart:80,tipH:48,bellyStart:58,tipShape:38,handleLen:115,handleH:27,handleDrop:0,handleBelly:1,bellyPos:55,handleArch:0.5,archPos:55,guard:1,thumbRamp:false,pins:2,pinD:6,pin1:14,pin2:84,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'80CrV2',endSlant:0,endCurve:5,endR:6,endFlare:3},
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
-const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0},PRESETS0[k]));
+const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3},PRESETS0[k]));
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
 const STEELS = ['80CrV2','A8 mod','Sleipner','AEB-L','14C28N','12C27','Nitro-V','N690','MagnaCut','CPM 3V','O1','1095','Bladfjær (5160)'];
 
@@ -405,7 +405,8 @@ const SECTIONS = [
     {k:'bladeLen',l:'Bladlengde',min:50,max:200,step:1,u:'mm'},
     {k:'bladeH',l:'Bladhøyde',min:15,max:50,step:0.5,u:'mm'},
     {k:'thickness',l:'Ståltykkelse',min:2,max:8,step:0.1,u:'mm'},
-    {k:'grind',l:'Sliphøyde',min:20,max:100,step:1,u:'%',h:'Hvor høyt flatslipen går opp mot ryggen'}
+    {k:'grind',l:'Sliphøyde',min:20,max:100,step:1,u:'%',h:'Hvor høyt flatslipen går opp mot ryggen'},
+    {k:'grindEnd',l:'Sliplinjen møter ryggen',min:0,max:80,step:0.5,u:'mm bak spissen',h:'0 = sliplinjen går helt ut i spissen. Høyere = den møter ryggen lenger bak',when:p=>p.spineStyle!=='tanto'}
   ]},
   {t:'Rygg og spiss', open:true, f:[
     {k:'spineStyle',l:'Ryggform',type:'select',opts:[['straight','Rett hele veien'],['angle','Rett, så skarpt knekk ned'],['drop','Drop point (buet)'],['clip','Clip point (hulet)'],['tanto','Tanto']]},
@@ -413,6 +414,11 @@ const SECTIONS = [
     {k:'tipH',l:'Spisshøyde',min:0,max:100,step:1,u:'%',h:'0 = spissen i egglinjen, 100 = i rygglinjen'},
     {k:'bellyStart',l:'Buken starter',min:30,max:98,step:1,u:'%',h:'Tanto: hvor knekket i eggen sitter. Ellers: hvor langt ut eggen er rett før den bues opp'},
     {k:'tipShape',l:'Spissform',min:0,max:100,step:1,u:'',h:'Lav = rund, kraftig buk. Høy = slank og spiss. Tanto: 100 = rett front, lavere = buet front.'}
+  ]},
+  {t:'Falsk egg', open:false, f:[
+    {k:'falseEdge',l:'Falsk egg på ryggen',type:'check'},
+    {k:'feLen',l:'Lengde fra spissen',min:5,max:150,step:0.5,u:'mm',when:p=>p.falseEdge},
+    {k:'feW',l:'Bredde ned fra ryggen',min:0.5,max:12,step:0.5,u:'mm',h:'Hvor langt ned på bladsiden den falske eggen slipes',when:p=>p.falseEdge}
   ]},
   {t:'Skaft', open:false, f:[
     {k:'handleLen',l:'Skaftlengde',min:70,max:140,step:1,u:'mm'},
@@ -521,7 +527,7 @@ function build(p){
   }
   const xs=cap?cap.T1[0]:-hl, xe=6;
   for(let x=xs;x<=xe;x+=2)pts.push([x,hTop(x)]);
-  pts.push([xe,0]);
+  const spS=pts.length;pts.push([xe,0]);
   // rygg
   const sL=p.spineStyle==='straight'?L:clamp(p.dropStart/100,0.05,0.95)*L, d=L-sL;
   if(p.spineStyle==='straight'){pts.push([L,tipY])}
@@ -638,8 +644,19 @@ function build(p){
   let yokote=null;
   if(tanto){for(let x=e0+10;x<bL;x+=2)grind.push([x,gY]);grind.push([bL,gY]);
     const fy=Math.min(gY,tipY+(H-tipY)*0.15);grind.push([L-1.5,fy]);grind.push([L,tipY]);yokote=[[bL,H],[bL,gY]]}
-  else{for(let x=e0+10;x<L-1;x+=2){const t=smooth((x-bL*0.95)/(L-bL*0.95));grind.push([x,gY+(tipY-gY)*t])}
-  grind.push([L,tipY])}
+  const spArr=pts.slice(spS,tipIdx+1),edArr=edge.slice().reverse();
+  const interp=(arr,x)=>{if(x<=arr[0][0])return arr[0][1];for(let i=1;i<arr.length;i++){if(arr[i][0]>=x){const a=arr[i-1],b=arr[i],t=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*t}}return arr[arr.length-1][1]};
+  const spY=x=>interp(spArr,x),edY=x=>interp(edArr,x);
+  if(!tanto){const ge=clamp(p.grindEnd??0,0,L*0.6);
+    if(ge<0.5){for(let x=e0+10;x<L-1;x+=2){const t=smooth((x-bL*0.95)/(L-bL*0.95));grind.push([x,gY+(tipY-gY)*t])}grind.push([L,tipY])}
+    else{const xE=L-ge,yE=spY(xE),xs=Math.max(e0+10,Math.min(bL*0.95,xE-12));
+      for(let x=e0+10;x<xE;x+=2){const t=smooth((x-xs)/((xE-xs)||1));grind.push([x,Math.max(gY+(yE-gY)*t,spY(x))])}
+      grind.push([xE,yE])}}
+  // falsk egg
+  let fe=null;
+  if(p.falseEdge){const fl=clamp(p.feLen??40,5,L-e0-5),xs=L-fl,w=p.feW??3,ramp=Math.min(8,fl*0.3);fe=[[xs,spY(xs)]];
+    for(let x=xs+0.5;x<L-0.5;x+=1){const o=w*smooth((x-xs)/ramp)*Math.sqrt(clamp((L-x)/(L-xs),0,1));const sy=spY(x);fe.push([x,Math.min(sy+o,(sy+edY(x))/2)])}
+    fe.push([L,tipY])}
   // jimping
   const jimp=[];if(p.thumbRamp){for(let x=-9;x<=6;x+=2.5){const y=x<6?hTop(x):0;jimp.push([x,y,x,y+1.6])}}
 
@@ -648,7 +665,7 @@ function build(p){
   for(const q of pts){minX=Math.min(minX,q[0]);maxX=Math.max(maxX,q[0]);minY=Math.min(minY,q[1]);maxY=Math.max(maxY,q[1])}
   if(ring){minX=Math.min(minX,ring.cx-ring.R);minY=Math.min(minY,ring.cy-ring.R);maxY=Math.max(maxY,ring.cy+ring.R);maxX=Math.max(maxX,ring.cx+ring.R)}
   let edgeLen=0;for(let i=1;i<edge.length;i++)edgeLen+=Math.hypot(edge[i][0]-edge[i-1][0],edge[i][1]-edge[i-1][1]);
-  return {yokote,pts,ring,scale,pins,cuts,cutArea,grind,jimp,lanyard,edge,tipY,minX,maxX,minY,maxY,L,H,hl,overall:maxX-minX,edgeLen,tipIdx,sL,bL,gY,e0,hTop,hBot,cap,guardY:Math.max(He,hh)+p.guard,xGrind:(e0+bL)/2};
+  return {fe,yokote,pts,ring,scale,pins,cuts,cutArea,grind,jimp,lanyard,edge,tipY,minX,maxX,minY,maxY,L,H,hl,overall:maxX-minX,edgeLen,tipIdx,sL,bL,gY,e0,hTop,hBot,cap,guardY:Math.max(He,hh)+p.guard,xGrind:(e0+bL)/2};
 }
 
 /* ---------- vekt via rasterisering ---------- */
@@ -685,6 +702,7 @@ function knifeSVG(g,ink,fill,dim,acc,lw,withDims){
   s+=`<path d="${pathD(g.scale,true)}" fill="none" stroke="${dim}" stroke-width="${lw*0.6}" stroke-dasharray="3 2"/>`;
   s+=`<path d="${pathD(g.grind,false)}" fill="none" stroke="${dim}" stroke-width="${lw*0.6}" stroke-dasharray="1.2 1.6"/>`;
   if(g.yokote)s+=`<path d="${pathD(g.yokote,false)}" fill="none" stroke="${ink}" stroke-width="${lw*0.6}"/>`;
+  if(g.fe)s+=`<path d="${pathD(g.fe,false)}" fill="none" stroke="${dim}" stroke-width="${lw*0.6}" stroke-dasharray="1.2 1.6"/>`;
   g.jimp.forEach(j=>{s+=`<line x1="${j[0]}" y1="${j[1].toFixed(2)}" x2="${j[2]}" y2="${j[3].toFixed(2)}" stroke="${ink}" stroke-width="${lw*0.7}"/>`});
   const holes=[...g.pins];if(g.lanyard)holes.push(g.lanyard);
   holes.forEach(h=>{s+=h.poly?`<path d="${pathD(h.poly,true)}" fill="${fill}" stroke="${ink}" stroke-width="${lw*0.8}"/>`:circ([h.x,h.y],h.d/2,`fill="${fill}" stroke="${ink}" stroke-width="${lw*0.8}"`);
@@ -822,7 +840,7 @@ function makePDF(){
   doc.setLineWidth(0.35);if(g.ring)doc.circle(g.ring.cx+ox,g.ring.cy+oy,g.ring.r,'FD');
   doc.setDrawColor(0);doc.setLineWidth(0.35);(g.cuts||[]).forEach(r=>poly(r,true,'S'));
   doc.setDrawColor(90);doc.setLineWidth(0.2);doc.setLineDashPattern([2.5,1.5],0);poly(g.scale,true,'S');
-  doc.setLineDashPattern([0.8,1.2],0);poly(g.grind,false,'S');doc.setLineDashPattern([],0);if(g.yokote){doc.setDrawColor(0);doc.setLineWidth(0.25);poly(g.yokote,false,'S')}
+  doc.setLineDashPattern([0.8,1.2],0);poly(g.grind,false,'S');if(g.fe)poly(g.fe,false,'S');doc.setLineDashPattern([],0);if(g.yokote){doc.setDrawColor(0);doc.setLineWidth(0.25);poly(g.yokote,false,'S')}
   doc.setDrawColor(0);doc.setLineWidth(0.25);
   g.jimp.forEach(j=>doc.line(j[0]+ox,j[1]+oy,j[2]+ox,j[3]+oy));
   const holes=[...g.pins];if(g.lanyard)holes.push(g.lanyard);
@@ -835,7 +853,7 @@ function makePDF(){
   doc.rect(130,by-10,20,20);doc.text('20 × 20 mm',154,by+1);
   const lx=W-110;doc.setFontSize(9);doc.setLineWidth(0.4);doc.line(lx,by-6,lx+10,by-6);doc.text('Kappelinje',lx+13,by-5);
   doc.setDrawColor(90);doc.setLineWidth(0.2);doc.setLineDashPattern([2.5,1.5],0);doc.line(lx,by,lx+10,by);doc.setLineDashPattern([0.8,1.2],0);doc.line(lx,by+6,lx+10,by+6);doc.setLineDashPattern([],0);
-  doc.text('Skaftlinje',lx+13,by+1);doc.text('Sliplinje / plunge',lx+13,by+7);doc.text('+ = senter for boring',lx,by+13);
+  doc.text('Skaftlinje',lx+13,by+1);doc.text('Sliplinje / falsk egg',lx+13,by+7);doc.text('+ = senter for boring',lx,by+13);
   doc.setTextColor(90);doc.setFontSize(8);doc.text('Laget i Knivverksted · '+new Date().toLocaleDateString('nb-NO'),14,Hh-10);
   return doc.output('blob');
 }
