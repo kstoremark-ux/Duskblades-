@@ -182,6 +182,7 @@ details[hidden]{display:none}
   <div class="toolbar">
     <select id="preset" aria-label="Start fra mal">
       <option value="">Start fra mal …</option>
+      <option value="std">Duskblade standard</option>
       <option value="rk01">RK-01 ringkniv</option>
       <option value="tur">Turkniv, drop point</option>
       <option value="jakt">Jaktkniv, clip point</option>
@@ -425,6 +426,10 @@ const PRESETS0 = {
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
 const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
+PRESETS.std=Object.assign(clone(PRESETS.skra),{name:'Duskblade standard',bladeLen:100,bladeH:28,thickness:3.5,grind:42,spineStyle:'straight',dropStart:60,tipH:33,bellyStart:79,tipShape:45,
+  grindEnd:14,falseEdge:false,handleLen:104,handleH:20,handleFront:0,handleDrop:12,handleBelly:1,bellyPos:55,handleArch:0,archPos:50,
+  guard:3.5,guardStyle:'round',thumbRamp:false,endSlant:12,endCurve:3,endR:4,endFlare:2,pins:2,pinD:5,pin1:16,pin2:92,pinY:0,
+  lanX:7,lanY:0,lanD:5,lanLen:12,lanAng:75,cutType:'none',ring:false,steel:'AEB-L',scaleOn:true,scaleT:4,scaleMat:'micarta',tangType:'full'});
 PRESETS.whale=Object.assign(clone(PRESETS.skra),{"tpl":"whale","endSlant":-5,"endCurve":4,"endR":3,"endFlare":4,"handleArch":1,"archPos":55,"cutType":"truss","cutCount":3,"cutSize":8,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":2,"cutFront":26.5,"cutBack":24.5,"lanX":3,"lanY":-9.5,"lanD":5,"lanLen":11,"lanAng":52,"guardStyle":"round","guardRake":0,"handleFront":-2.5,"grindEnd":36.5,"falseEdge":true,"feLen":120,"feW":3,"scaleOn":true,"scaleT":4.5,"scaleMat":"g10","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":24,"spineArch":0.75,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade Whale Shark","bladeLen":175,"bladeH":38,"thickness":4.5,"grind":66,"spineStyle":"angle2","dropStart":60,"tipH":77,"bellyStart":44,"tipShape":39,"handleLen":125,"handleH":30,"handleDrop":4,"handleBelly":-5,"bellyPos":51,"guard":6,"thumbRamp":false,"pins":2,"pinD":6,"pin1":26,"pin2":102,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"80CrV2","pin3":106,"pinY":0,"pin4":291});
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
 const STEELS = ['80CrV2','A8 mod','Sleipner','AEB-L','14C28N','12C27','Nitro-V','N690','MagnaCut','CPM 3V','O1','1095','Bladfjær (5160)'];
@@ -516,7 +521,7 @@ const SECTIONS = [
 ];
 
 SECTIONS.forEach(sec=>{if(sec.t==='Uthulinger i skaftet'||sec.t==='Ring')sec.f.forEach(f=>{const w=f.when;f.when=p=>p.tangType!=='hidden'&&(!w||w(p))})});
-let P = clone(PRESETS.rk01);
+let P = clone(PRESETS.std);
 let currentId = null;
 
 function clone(o){return JSON.parse(JSON.stringify(o))}

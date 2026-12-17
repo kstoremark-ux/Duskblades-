@@ -1,5 +1,5 @@
 /* Knivverksted service worker: virker uten nett etter første besøk */
-const CACHE='knivverksted-v10';
+const CACHE='knivverksted-v11';
 const CORE=['./','./index.html','./kv-local.js','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './lib/jspdf.umd.min.js',
   './lib/polygon-clipping.umd.min.js'];
