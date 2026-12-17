@@ -124,6 +124,9 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:28px;margin:0
 .fith{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600}
 details[hidden]{display:none}
 @media (min-width:901px){.stage{position:sticky;top:12px;z-index:2}.board svg,#tabAxe .board svg{max-height:max(300px,calc(100vh - 250px))}}
+.fine{display:flex;align-items:center;gap:8px;margin-top:2px}.fine[hidden]{display:none}
+.fine button{min-height:36px;min-width:48px;padding:0;font-size:20px;font-weight:600;line-height:1}
+.fine span{flex:1;text-align:center;font-size:12px;color:var(--muted)}
 .k3d{height:min(62vh,560px);background:radial-gradient(ellipse at 50% 40%,#1c3f6b,#0b2340);touch-action:none}
 @media (max-width:900px){.k3d{height:42vh}}
 .k3d canvas{display:block}
@@ -422,7 +425,7 @@ const PRESETS0 = {
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
 const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
-PRESETS.whale=Object.assign(clone(PRESETS.skra),{"endSlant":-5,"endCurve":4,"endR":3,"endFlare":4,"handleArch":1,"archPos":55,"cutType":"truss","cutCount":3,"cutSize":8,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":2,"cutFront":26.5,"cutBack":24.5,"lanX":3,"lanY":-9.5,"lanD":5,"lanLen":11,"lanAng":52,"guardStyle":"round","guardRake":0,"handleFront":-2.5,"grindEnd":36.5,"falseEdge":true,"feLen":120,"feW":3,"scaleOn":true,"scaleT":4.5,"scaleMat":"g10","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":24,"spineArch":0.75,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade Whale Shark","bladeLen":175,"bladeH":38,"thickness":4.5,"grind":66,"spineStyle":"angle2","dropStart":60,"tipH":77,"bellyStart":44,"tipShape":39,"handleLen":125,"handleH":30,"handleDrop":4,"handleBelly":-5,"bellyPos":51,"guard":6,"thumbRamp":false,"pins":2,"pinD":6,"pin1":26,"pin2":102,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"80CrV2","pin3":106,"pinY":0,"pin4":291});
+PRESETS.whale=Object.assign(clone(PRESETS.skra),{"tpl":"whale","endSlant":-5,"endCurve":4,"endR":3,"endFlare":4,"handleArch":1,"archPos":55,"cutType":"truss","cutCount":3,"cutSize":8,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":2,"cutFront":26.5,"cutBack":24.5,"lanX":3,"lanY":-9.5,"lanD":5,"lanLen":11,"lanAng":52,"guardStyle":"round","guardRake":0,"handleFront":-2.5,"grindEnd":36.5,"falseEdge":true,"feLen":120,"feW":3,"scaleOn":true,"scaleT":4.5,"scaleMat":"g10","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":24,"spineArch":0.75,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade Whale Shark","bladeLen":175,"bladeH":38,"thickness":4.5,"grind":66,"spineStyle":"angle2","dropStart":60,"tipH":77,"bellyStart":44,"tipShape":39,"handleLen":125,"handleH":30,"handleDrop":4,"handleBelly":-5,"bellyPos":51,"guard":6,"thumbRamp":false,"pins":2,"pinD":6,"pin1":26,"pin2":102,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"80CrV2","pin3":106,"pinY":0,"pin4":291});
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
 const STEELS = ['80CrV2','A8 mod','Sleipner','AEB-L','14C28N','12C27','Nitro-V','N690','MagnaCut','CPM 3V','O1','1095','Bladfjær (5160)'];
 
@@ -842,6 +845,10 @@ function render(){
 
 /* ---------- kontroller ---------- */
 const panel=document.getElementById('panel');
+/* finjustering (−/+) på knekkene, bare for Duskblade Whale Shark */
+const FINE={dropStart:{mm:0.5},spineArch:{d:0.25},knee2Pos:{mm:0.5},knee2H:{d:1}};
+function isWhale(p){return p.tpl==='whale'||/whale\s*shark/i.test(p.name||'')}
+function fineStep(k){const f=FINE[k];return f.mm?f.mm/Math.max(P.bladeLen,1)*100:f.d}
 function buildPanel(){
   let html='<div class="selbox" id="kSel"></div>';
   SECTIONS.forEach((sec,si)=>{
@@ -851,12 +858,15 @@ function buildPanel(){
       if(f.type==='select')html+=`<div class="field" data-k="${f.k}"><label for="${id}">${f.l}</label><select id="${id}">${f.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
       else if(f.type==='check')html+=`<div class="field" data-k="${f.k}"><label class="check" for="${id}"><input type="checkbox" id="${id}"> ${f.l}</label></div>`;
       else if(f.type==='button')html+=`<div class="field" data-k="${f.k}"><button type="button" id="${id}">${f.l}</button></div>`;
-      else html+=`<div class="field" data-k="${f.k}"><div class="row"><label for="${id}">${f.l}</label><output id="o_${f.k}" for="${id}"></output></div><input type="range" id="${id}" min="${f.min}" max="${f.max}" step="${f.step}">${f.h?`<span class="hint">${f.h}</span>`:''}</div>`;
+      else html+=`<div class="field" data-k="${f.k}"><div class="row"><label for="${id}">${f.l}</label><output id="o_${f.k}" for="${id}"></output></div>${FINE[f.k]?`<div class="fine" data-fine="${f.k}" hidden><button type="button" data-fd="-1" aria-label="${f.l} ned">−</button><span>${FINE[f.k].mm?FINE[f.k].mm.toString().replace('.',',')+' mm':FINE[f.k].d.toString().replace('.',',')+(f.u==='%'?' %':' mm')} per trykk</span><button type="button" data-fd="1" aria-label="${f.l} opp">+</button></div>`:''}<input type="range" id="${id}" min="${f.min}" max="${f.max}" step="${f.step}">${f.h?`<span class="hint">${f.h}</span>`:''}</div>`;
     });
     html+=`</div></details>`;
   });
   html+=`<details open><summary>Mine design</summary><div class="saved" id="saved"><p class="empty">Kobler til lagring …</p></div></details>`;
   panel.innerHTML=html;
+  panel.querySelectorAll('[data-fine]').forEach(box=>{const k=box.dataset.fine,f=SECTIONS.flatMap(x=>x.f).find(x=>x.k===k);
+    box.querySelectorAll('[data-fd]').forEach(b=>b.addEventListener('click',()=>{const v=(P[k]??0)+(+b.dataset.fd)*fineStep(k);
+      P[k]=Math.round(clamp(v,f.min,f.max)*1000)/1000;syncInputs();render();storeDraft()}))});
   SECTIONS.forEach(sec=>sec.f.forEach(f=>{
     const el=document.getElementById('p_'+f.k);
     if(f.type==='button'){el.addEventListener('click',()=>{for(let i=1;i<=4;i++)P['pin'+i]=pinDefault(P,i-1);syncInputs();render();storeDraft();toast('Pinnene er fordelt jevnt')});return}
@@ -882,6 +892,7 @@ function syncOutputs(){
   SECTIONS.forEach(sec=>sec.f.forEach(f=>{
     const box=panel.querySelector(`.field[data-k="${f.k}"]`);if(box)box.hidden=(f.when?!f.when(P):false)||(kMode==='dots'&&DOTKEYS.has(f.k));
     const o=document.getElementById('o_'+f.k);if(o)o.textContent=f1(P[f.k]??0)+(f.u?' '+f.u:'');
+    const fb=panel.querySelector(`[data-fine="${f.k}"]`);if(fb){const on=isWhale(P);fb.hidden=!on;if(on&&FINE[f.k].d&&FINE[f.k].d<1&&o)o.textContent=(P[f.k]??0).toFixed(2).replace('.',',')+(f.u?' '+f.u:'');if(on&&FINE[f.k].mm&&o)o.textContent=(Math.round((P[f.k]??0)*100)/100).toString().replace('.',',')+' % · '+f1((P[f.k]??0)/100*P.bladeLen)+' mm'}
   }));
   panel.querySelectorAll('details').forEach(d=>{const fs=d.querySelectorAll('.field');if(fs.length)d.hidden=[...fs].every(x=>x.hidden)});
 }
