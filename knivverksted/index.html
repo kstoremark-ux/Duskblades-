@@ -421,8 +421,8 @@ const PRESETS0 = {
   skra:{name:'Rett rygg, skrå spiss', bladeLen:125,bladeH:32,thickness:5,grind:45,spineStyle:'angle',dropStart:80,tipH:48,bellyStart:58,tipShape:38,handleLen:115,handleH:27,handleDrop:0,handleBelly:1,bellyPos:55,handleArch:0.5,archPos:55,guard:1,thumbRamp:false,pins:2,pinD:6,pin1:14,pin2:84,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'80CrV2',endSlant:0,endCurve:5,endR:6,endFlare:3},
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
-const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
-PRESETS.fall=Object.assign(clone(PRESETS.skra),{name:'Rett ryggfall med falsk egg',bladeLen:160,bladeH:38,thickness:6,grind:68,spineStyle:'angle2',dropStart:56,knee2Pos:80,knee2H:30,spineBow:0,tipH:28,bellyStart:62,tipShape:45,
+const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
+PRESETS.fall=Object.assign(clone(PRESETS.skra),{name:'Rett ryggfall med falsk egg',bladeLen:160,bladeH:38,thickness:6,grind:68,spineStyle:'angle2',dropStart:56,knee2Pos:80,knee2H:30,spineArch:2.5,spineBow:0,tipH:28,bellyStart:62,tipShape:45,
   grindEnd:62,falseEdge:true,feStyle:'straight',feLen:92,feBow:0,handleLen:125,handleH:30,handleDrop:0,handleBelly:0,handleArch:0,handleFront:2,guard:6,guardStyle:'round',
   endSlant:-12,endCurve:2,endR:3,endFlare:5,pins:3,pinD:6,pin1:18,pin2:62,pin3:106,pinY:0,lanX:8,steel:'80CrV2',scaleOn:true,scaleT:4.5,scaleMat:'g10'});
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
@@ -438,6 +438,7 @@ const SECTIONS = [
   ]},
   {t:'Rygg og spiss', open:true, f:[
     {k:'spineStyle',l:'Ryggform',type:'select',opts:[['straight','Rett hele veien'],['angle','Rett, så skarpt knekk ned'],['angle2','Rett, så to knekk ned'],['drop','Drop point (buet)'],['clip','Clip point (hulet)'],['tanto','Tanto']]},
+    {k:'spineArch',l:'Bue på ryggen før knekket',min:-3,max:8,step:0.25,u:'mm',h:'0 = helt rett rygg. Pluss = ryggen stiger svakt fra skaftet og er høyest ved knekket',when:p=>p.spineStyle==='angle'||p.spineStyle==='angle2'},
     {k:'knee2Pos',l:'Andre knekk sitter',min:30,max:98,step:0.5,u:'%',h:'Andel av bladlengden. Må ligge etter første knekk',when:p=>p.spineStyle==='angle2'},
     {k:'knee2H',l:'Fall ved andre knekk',min:0,max:100,step:1,u:'%',h:'Hvor mye av fallet ned til spissen som er tatt ved andre knekk. Lavt = slakt første fall, så bratt mot spissen',when:p=>p.spineStyle==='angle2'},
     {k:'spineBow',l:'Bue på ryggfallet',min:-10,max:10,step:0.5,u:'mm',h:'0 = helt rett fall ned mot spissen. Pluss = buer ut, minus = hulet inn',when:p=>p.spineStyle==='angle'},
@@ -573,10 +574,12 @@ function build(p){
   // rygg
   const sL=p.spineStyle==='straight'?L:clamp(p.dropStart/100,0.05,0.95)*L, d=L-sL;
   if(p.spineStyle==='straight'){pts.push([L,tipY])}
-  else{pts.push([sL,0]);
+  else{const arch=(p.spineStyle==='angle'||p.spineStyle==='angle2')?(p.spineArch||0):0,y0=-arch;
+    if(arch){for(let x=xe+3;x<sL;x+=3)pts.push([x,-arch*Math.sin(Math.PI/2*clamp((x-xe)/(sL-xe),0,1))])}
+    pts.push([sL,y0]);
     if(p.spineStyle==='tanto'||(p.spineStyle==='angle'&&!p.spineBow))pts.push([L,tipY]);
-    else if(p.spineStyle==='angle'){const vl=Math.hypot(d,tipY)||1,nx=tipY/vl,ny=-d/vl,b=p.spineBow*1.333;pts.push(...cubic([sL,0],[sL+d/3+nx*b,tipY/3+ny*b],[sL+2*d/3+nx*b,2*tipY/3+ny*b],[L,tipY],24))}
-    else if(p.spineStyle==='angle2'){const xk=clamp((p.knee2Pos??80)/100*L,sL+2,L-2);pts.push([xk,tipY*clamp(p.knee2H??30,0,100)/100],[L,tipY])}
+    else if(p.spineStyle==='angle'){const dy=tipY-y0,vl=Math.hypot(d,dy)||1,nx=dy/vl,ny=-d/vl,b=p.spineBow*1.333;pts.push(...cubic([sL,y0],[sL+d/3+nx*b,y0+dy/3+ny*b],[sL+2*d/3+nx*b,y0+2*dy/3+ny*b],[L,tipY],24))}
+    else if(p.spineStyle==='angle2'){const xk=clamp((p.knee2Pos??80)/100*L,sL+2,L-2);pts.push([xk,y0+(tipY-y0)*clamp(p.knee2H??30,0,100)/100],[L,tipY])}
     else if(p.spineStyle==='drop')pts.push(...cubic([sL,0],[sL+0.55*d,0],[L-0.2*d,tipY*0.55],[L,tipY],32));
     else pts.push(...cubic([sL,0],[sL+0.45*d,tipY*0.8],[L-0.15*d,tipY],[L,tipY],32));
   }
