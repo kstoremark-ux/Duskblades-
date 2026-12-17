@@ -425,7 +425,7 @@ const PRESETS0 = {
   skra:{name:'Rett rygg, skrå spiss', bladeLen:125,bladeH:32,thickness:5,grind:45,spineStyle:'angle',dropStart:80,tipH:48,bellyStart:58,tipShape:38,handleLen:115,handleH:27,handleDrop:0,handleBelly:1,bellyPos:55,handleArch:0.5,archPos:55,guard:1,thumbRamp:false,pins:2,pinD:6,pin1:14,pin2:84,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'80CrV2',endSlant:0,endCurve:5,endR:6,endFlare:3},
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
-const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
+const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',guardW:7,feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
 PRESETS.std=Object.assign(clone(PRESETS.skra),{"endSlant":-10,"endCurve":1,"endR":5,"endFlare":2,"handleArch":0.5,"archPos":50,"cutType":"slots","cutCount":1,"cutSize":6.5,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":1.5,"cutFront":35.5,"cutBack":28,"lanX":3,"lanY":0,"lanD":4,"lanLen":10,"lanAng":-87,"guardStyle":"round","guardRake":0,"handleFront":-0.5,"grindEnd":17,"falseEdge":false,"feLen":40,"feW":3,"scaleOn":true,"scaleT":4,"scaleMat":"micarta","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":30,"spineArch":0,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade standard","bladeLen":100,"bladeH":27,"thickness":3.5,"grind":54,"spineStyle":"drop","dropStart":29,"tipH":78,"bellyStart":46,"tipShape":37,"handleLen":120,"handleH":20,"handleDrop":13.5,"handleBelly":-1,"bellyPos":34,"guard":3.5,"thumbRamp":false,"pins":2,"pinD":6,"pin1":28.5,"pin2":99.5,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"AEB-L","pinY":0,"pin3":190,"pin4":276});
 PRESETS.whale=Object.assign(clone(PRESETS.skra),{"tpl":"whale","endSlant":-5,"endCurve":4,"endR":3,"endFlare":4,"handleArch":1,"archPos":55,"cutType":"truss","cutCount":3,"cutSize":8,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":2,"cutFront":26.5,"cutBack":24.5,"lanX":3,"lanY":-9.5,"lanD":5,"lanLen":11,"lanAng":52,"guardStyle":"round","guardRake":0,"handleFront":-2.5,"grindEnd":36.5,"falseEdge":true,"feLen":120,"feW":3,"scaleOn":true,"scaleT":4.5,"scaleMat":"g10","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":24,"spineArch":0.75,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade Whale Shark","bladeLen":175,"bladeH":38,"thickness":4.5,"grind":66,"spineStyle":"angle2","dropStart":60,"tipH":77,"bellyStart":44,"tipShape":39,"handleLen":125,"handleH":30,"handleDrop":4,"handleBelly":-5,"bellyPos":51,"guard":6,"thumbRamp":false,"pins":2,"pinD":6,"pin1":26,"pin2":102,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"80CrV2","pin3":106,"pinY":0,"pin4":291});
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
@@ -478,6 +478,7 @@ const SECTIONS = [
     {k:'endR',l:'Avrunding hjørner bak',min:0,max:16,step:0.5,u:'mm',when:p=>!p.ring},
     {k:'endFlare',l:'Utvidelse mot enden',min:0,max:12,step:0.5,u:'mm',h:'Gjør skaftet bredere bakerst',when:p=>!p.ring},
     {k:'guard',l:'Fingervern',min:0,max:14,step:0.5,u:'mm',h:'Hvor langt vernet stikker ned under bladet. 0 med skarp form = spissen ligger i flukt med eggen'},
+    {k:'guardW',l:'Tykkelse på fingervernet',min:3,max:16,step:0.5,u:'mm',h:'Hvor tykt vernet er fra fronten og bakover mot skaftet. 7 mm = som før'},
     {k:'guardStyle',l:'Form på fingervernet',type:'select',opts:[['round','Avrundet'],['sharp','Skarpt (spiss)']],h:'Skarpt = bladets bakkant ender i en spiss, som på Bastinelli SIN. Sett fingervern til 0 og skaftet lavere enn bladet for å få spissen i flukt med eggen'},
     {k:'guardRake',l:'Spissens helning',min:-4,max:6,step:0.5,u:'mm',h:'Pluss = spissen peker fremover mot eggen, minus = bakover',when:p=>p.guardStyle==='sharp'},
     {k:'thumbRamp',l:'Tommelrampe med jimping',type:'check'},
@@ -601,14 +602,14 @@ function build(p){
   const edge=[[L,tipY],...edgeCurve,[bL,H],[e0,H]];
   pts.push(...edgeCurve,[bL,H],[e0,H]);
   // fingervern og choil
-  const xb=-14, yb=hBot(xb);
+  const gk=clamp((p.guardW??7)/7,0.4,2.4),xb=e0-18*gk, yb=hBot(xb);
   if(p.guardStyle==='sharp'){const gy=Math.max(He,hh)+p.guard,dy=gy-He,gx=dy<1.5?e0:clamp(-0.5+(p.guardRake??0),-5,e0+2.5);
     pts.push(...cubic([e0,He],[e0+(gx-e0)*0.35,He+dy*0.12],[gx+(e0-gx)*0.15,gy-dy*0.4],[gx,gy],12));
-    pts.push(...cubic([gx,gy],[gx-2.5,gy-(gy-yb)*0.6],[-9,yb+0.4],[xb,yb],14));}
+    pts.push(...cubic([gx,gy],[gx-2.5*gk,gy-(gy-yb)*0.6],[e0-13*gk,yb+0.4],[xb,yb],14));}
   else if(p.guard>0){const gy=Math.max(He,hh)+p.guard;
-    pts.push(...cubic([e0,He],[e0-1,He+p.guard*0.8],[0,gy],[-3,gy],12));
-    pts.push(...cubic([-3,gy],[-7,gy],[-10,yb+1],[xb,yb],12));}
-  else pts.push(...cubic([e0,He],[e0-4,He],[-8,yb],[xb,yb],12));
+    pts.push(...cubic([e0,He],[e0-1*gk,He+p.guard*0.8],[e0-4*gk,gy],[e0-7*gk,gy],12));
+    pts.push(...cubic([e0-7*gk,gy],[e0-11*gk,gy],[e0-14*gk,yb+1],[xb,yb],12));}
+  else pts.push(...cubic([e0,He],[e0-4*gk,He],[e0-12*gk,yb],[xb,yb],12));
   // skaftbunn
   const xEnd=ring?-hl+12:cap.B1[0];
   for(let x=xb-2;x>xEnd;x-=2)pts.push([x,hBot(x)]);
