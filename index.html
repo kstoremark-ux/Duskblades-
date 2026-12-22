@@ -69,6 +69,16 @@ nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:
 .knife{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .knife .pic{aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 100%,#3a2633 0%,#211b2b 60%,#1a1622 100%);display:flex;align-items:center;justify-content:center;padding:18px;position:relative}
 .knife .pic img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.knife .pic .shots{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.knife .pic .shots::-webkit-scrollbar{display:none}
+.knife .pic .shots img{position:static;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.knife .pic .nav{position:absolute;bottom:6px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(21,18,29,.66);color:var(--ink);font:400 26px/1 var(--fb);cursor:pointer;padding:0 0 3px}
+.knife .pic .nav.prev{left:8px}
+.knife .pic .nav.next{right:8px}
+.knife .pic .nav:disabled{opacity:0;pointer-events:none}
+.knife .pic .dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(21,18,29,.66);pointer-events:none}
+.knife .pic .dots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.4}
+.knife .pic .dots i.on{opacity:1}
 .knife .pic svg{width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
 .knife .pic .ghost{width:100%;opacity:.28;filter:grayscale(.6)}
 .soonlbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:700 clamp(17px,2vw,20px) var(--fd);letter-spacing:.04em;color:var(--ink);background:rgba(21,18,29,.72);border:1px solid rgba(242,163,94,.45);padding:10px 18px;border-radius:999px}
@@ -343,11 +353,12 @@ footer .fl a:hover{color:var(--ink)}
 /* === REDIGER HER ===
    Bytt Instagram-navn og e-post til dine egne.
    Bilder: last opp bildet ved siden av index.html og skriv for eksempel img:'droppoint.jpg'.
+   Flere bilder: img:['droppoint.jpg','droppoint-2.jpg'].
    Kniver uten bilde skjules til bildet er lagt inn. */
 const CONFIG={instagram:'dusk.blades',email:'post@duskblades.no'};
 
 const KNIVES=[
- {id:'drop',name:'Drop Point',type:'arbeid',shape:'drop',finish:'steel',status:'ask',img:'droppoint.jpg',
+ {id:'drop',name:'Drop Point',type:'arbeid',shape:'drop',finish:'steel',status:'ask',img:['droppoint.jpg','droppoint-2.jpg'],
   text:'Allroundkniven i serien. Rolig buk i eggen og en spiss som tåler å brukes til litt av alt.',
   spec:[['Lengde','21 cm, 12 cm skaft'],['Stål','AEB-L, 3,5 mm'],['Skaft','OD-grønn G10, blå G10-pinner'],['Bruk','Arbeid og tur']]},
  {id:'hybrid',name:'Hybrid',type:'arbeid',shape:'hybrid',finish:'steel',status:'soon',img:'',
@@ -395,10 +406,29 @@ const filters=document.getElementById('filters');
 let cur='alle';
 const SHOWN=KNIVES.filter(k=>k.img);
 const MORE=`<article class="knife more"><div class="body"><h3>Flere modeller på vei</h3><p>Hybrid, Flåkniv og Wharncliffe i AEB-L slipes nå. Bilder og dropp kommer på Instagram først.</p><a class="btn sec" href="https://www.instagram.com/${encodeURIComponent(CONFIG.instagram)}/">Følg @${esc(CONFIG.instagram)}</a></div></article>`;
+const shots=k=>{
+ const a=[].concat(k.img);
+ if(a.length<2)return `<img src="${esc(a[0])}" alt="${esc(k.name)}" loading="lazy">`;
+ return `<div class="shots" tabindex="0" role="group" aria-label="${esc(k.name)}">${a.map((u,i)=>`<img src="${esc(u)}" alt="${esc(k.name)}, bilde ${i+1}" loading="lazy">`).join('')}</div>
+  <button class="nav prev" type="button" aria-label="Forrige bilde" disabled>‹</button><button class="nav next" type="button" aria-label="Neste bilde">›</button>
+  <div class="dots" aria-hidden="true">${a.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
+};
+grid.addEventListener('click',e=>{
+ const b=e.target.closest('.nav');if(!b)return;
+ const s=b.parentElement.querySelector('.shots');
+ s.scrollBy({left:b.classList.contains('next')?s.clientWidth:-s.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+grid.addEventListener('scroll',e=>{
+ const s=e.target;if(!s.classList||!s.classList.contains('shots'))return;
+ const n=Math.round(s.scrollLeft/s.clientWidth),p=s.parentElement;
+ p.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===n));
+ p.querySelector('.prev').disabled=n===0;
+ p.querySelector('.next').disabled=n===s.children.length-1;
+},true);
 const render=()=>{
  grid.innerHTML=SHOWN.filter(k=>cur==='alle'||k.type===cur).map(k=>{
   const [lbl,cls]=STATUS[k.status]||STATUS.ask;
-  const pic=k.img?`<img src="${esc(k.img)}" alt="${esc(k.name)}" loading="lazy">`:`<div class="ghost">${knifeSVG(k)}</div><span class="soonlbl">Bilde kommer snart</span>`;
+  const pic=k.img?shots(k):`<div class="ghost">${knifeSVG(k)}</div><span class="soonlbl">Bilde kommer snart</span>`;
   return `<article class="knife"><div class="pic">${pic}</div><div class="body">
    <div class="top"><h3>${esc(k.name)}</h3><span class="tag ${cls}">${lbl}</span></div>
    <p>${esc(k.text)}</p>
