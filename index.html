@@ -347,9 +347,9 @@ footer .fl a:hover{color:var(--ink)}
 const CONFIG={instagram:'dusk.blades',email:'post@duskblades.no'};
 
 const KNIVES=[
- {id:'drop',name:'Drop Point',type:'arbeid',shape:'drop',finish:'red',status:'soon',img:'',
+ {id:'drop',name:'Drop Point',type:'arbeid',shape:'drop',finish:'steel',status:'ask',img:'droppoint.jpg',
   text:'Allroundkniven i serien. Rolig buk i eggen og en spiss som tåler å brukes til litt av alt.',
-  spec:[['Stål','AEB-L, 3,5 mm'],['Finish','Rød kobberets, steinvasket'],['Bruk','Arbeid og tur']]},
+  spec:[['Lengde','21 cm, 12 cm skaft'],['Stål','AEB-L, 3,5 mm'],['Skaft','OD-grønn G10, blå G10-pinner'],['Bruk','Arbeid og tur']]},
  {id:'hybrid',name:'Hybrid',type:'arbeid',shape:'hybrid',finish:'steel',status:'soon',img:'',
   text:'En blanding av tanto og drop point. Rett, sterk rygg og kantet spiss. En kompakt arbeidskniv.',
   spec:[['Stål','AEB-L, 3,5 mm'],['Finish','Steinvasket'],['Bruk','Daglig arbeid']]},
@@ -394,7 +394,7 @@ const grid=document.getElementById('grid');
 const filters=document.getElementById('filters');
 let cur='alle';
 const SHOWN=KNIVES.filter(k=>k.img);
-const MORE=`<article class="knife more"><div class="body"><h3>Flere modeller på vei</h3><p>Drop Point, Hybrid, Flåkniv og Wharncliffe i AEB-L slipes nå. Bilder og dropp kommer på Instagram først.</p><a class="btn sec" href="https://www.instagram.com/${encodeURIComponent(CONFIG.instagram)}/">Følg @${esc(CONFIG.instagram)}</a></div></article>`;
+const MORE=`<article class="knife more"><div class="body"><h3>Flere modeller på vei</h3><p>Hybrid, Flåkniv og Wharncliffe i AEB-L slipes nå. Bilder og dropp kommer på Instagram først.</p><a class="btn sec" href="https://www.instagram.com/${encodeURIComponent(CONFIG.instagram)}/">Følg @${esc(CONFIG.instagram)}</a></div></article>`;
 const render=()=>{
  grid.innerHTML=SHOWN.filter(k=>cur==='alle'||k.type===cur).map(k=>{
   const [lbl,cls]=STATUS[k.status]||STATUS.ask;

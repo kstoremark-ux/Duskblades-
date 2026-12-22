@@ -347,9 +347,9 @@ footer .fl a:hover{color:var(--ink)}
 const CONFIG={instagram:'dusk.blades',email:'post@duskblades.no'};
 
 const KNIVES=[
- {id:'drop',name:'Drop Point',type:'arbeid',shape:'drop',finish:'red',status:'soon',img:'',
+ {id:'drop',name:'Drop Point',type:'arbeid',shape:'drop',finish:'steel',status:'ask',img:'../droppoint.jpg',
   text:'The all-rounder of the series. A gentle belly and a tip that can handle a bit of everything.',
-  spec:[['Steel','AEB-L, 3.5 mm'],['Finish','Red copper etch, stonewashed'],['Use','Work and outdoors']]},
+  spec:[['Length','21 cm, 12 cm handle'],['Steel','AEB-L, 3.5 mm'],['Handle','OD green G10, blue G10 pins'],['Use','Work and outdoors']]},
  {id:'hybrid',name:'Hybrid',type:'arbeid',shape:'hybrid',finish:'steel',status:'soon',img:'',
   text:'A cross between a tanto and a drop point. Straight, strong spine and an angular tip. A compact work knife.',
   spec:[['Steel','AEB-L, 3.5 mm'],['Finish','Stonewashed'],['Use','Everyday work']]},
@@ -394,7 +394,7 @@ const grid=document.getElementById('grid');
 const filters=document.getElementById('filters');
 let cur='alle';
 const SHOWN=KNIVES.filter(k=>k.img);
-const MORE=`<article class="knife more"><div class="body"><h3>More models on the way</h3><p>Drop Point, Hybrid, Skinner and Wharncliffe in AEB-L are being ground right now. Photos and drops show up on Instagram first.</p><a class="btn sec" href="https://www.instagram.com/${encodeURIComponent(CONFIG.instagram)}/">Follow @${esc(CONFIG.instagram)}</a></div></article>`;
+const MORE=`<article class="knife more"><div class="body"><h3>More models on the way</h3><p>Hybrid, Skinner and Wharncliffe in AEB-L are being ground right now. Photos and drops show up on Instagram first.</p><a class="btn sec" href="https://www.instagram.com/${encodeURIComponent(CONFIG.instagram)}/">Follow @${esc(CONFIG.instagram)}</a></div></article>`;
 const render=()=>{
  grid.innerHTML=SHOWN.filter(k=>cur==='alle'||k.type===cur).map(k=>{
   const [lbl,cls]=STATUS[k.status]||STATUS.ask;
