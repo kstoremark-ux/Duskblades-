@@ -232,6 +232,7 @@ details[hidden]{display:none}
         <div><span>Bladhøyde</span><b id="sH">–</b></div>
         <div><span>Ring innv.</span><b id="sRing">–</b></div>
       </div>
+      <p class="chk warn" id="kMoonNote" hidden></p>
     </section>
 
     <aside class="panel" id="panel" aria-label="Parametere"></aside>
@@ -417,13 +418,43 @@ details[hidden]{display:none}
 (function(){
 "use strict";
 
+/* ---------- Duskblades-halvmåne: fast snorhull bakerst på skaftet ----------
+   Samme form, størrelse og avstand på alle modeller. u = fremover mot bladet, v = på tvers. */
+window.KVMOON=(()=>{
+  const R=7,RI=5,T=5,RT=1.2,WALL=5,GAP=2,RB=22; // ytterbue, innerbue, åpning, runding i spissene, stål bak, luft til skaftplate, skaftplatens bue
+  const D=RI+T-R,tu=(((R-RT)**2)-((RI+RT)**2)+D*D)/(2*D),tv=Math.sqrt((R-RT)**2-tu*tu);
+  const arc=(cx,cy,r,a,b,n,o)=>{for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;o.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}};
+  const local=(()=>{const o=[],a=Math.atan2(tv,tu),b=Math.atan2(tv,tu-D);
+    arc(0,0,R,a,2*Math.PI-a,48,o);arc(tu,-tv,RT,-a,-b+Math.PI,10,o);arc(D,0,RI,2*Math.PI-b,b,32,o);arc(tu,tv,RT,b-Math.PI,a,10,o);
+    o.push(o[0]);return o})();
+  const U1=tu+RT,sag=v=>RB-Math.sqrt(RB*RB-v*v),U0=U1+GAP-sag(tv-RT),endU=v=>U0+sag(Math.max(-20,Math.min(20,v)));
+  const seg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/((dx*dx+dy*dy)||1)));return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)};
+  /* at(s) gir midten av skaftet s mm fra enden og retningen mot bladet */
+  function place(outline,at){
+    const n=outline.length,mk=s=>{const q=at(s),f=q.dir,nn=[-f[1],f[0]],W=(u,v)=>[q.c[0]+u*f[0]+v*nn[0],q.c[1]+u*f[1]+v*nn[1]];return {s,c:q.c,f,nn,W}};
+    const near=m=>{const e=[];for(let i=0;i<n;i++){const a=outline[i],b=outline[(i+1)%n];if(Math.min(Math.hypot(a[0]-m.c[0],a[1]-m.c[1]),Math.hypot(b[0]-m.c[0],b[1]-m.c[1]))<45)e.push([a,b])}
+      let d=1e9;local.forEach((l,i)=>{if(i%2)return;const p=m.W(l[0],l[1]);e.forEach(k=>{d=Math.min(d,seg(p,k[0],k[1]))})});return d};
+    let best=-1,all=[];for(let s=8;s<=24;s+=0.25){const m=mk(s),d=near(m);all.push([m,d]);best=Math.max(best,d);if(d>=WALL)break}
+    const [m,wall]=all.find(q=>q[1]>=Math.min(WALL,best-0.05));
+    const poly=local.map(l=>m.W(l[0],l[1])),bore=m.W(-R+T/2,0);
+    const loc=p=>{const dx=p[0]-m.c[0],dy=p[1]-m.c[1];return [dx*m.f[0]+dy*m.f[1],dx*m.nn[0]+dy*m.nn[1]]};
+    const inScale=p=>{const q=loc(p);return q[0]>endU(q[1])};
+    const curve=[];for(let v=-20;v<=20.01;v+=0.5)curve.push(m.W(endU(v),v));
+    const region=[...curve,m.W(1500,20),m.W(1500,500),m.W(1500,-500),m.W(1500,-20)];
+    return {x:m.c[0],y:m.c[1],d:T,ke:2*R,len:2*R,c1:bore,c2:bore,poly,moon:true,wall,s:m.s,front:U1,scaleU:U0,inScale,curve,
+      region:[m.W(endU(-20),-20),m.W(endU(-20),-500),m.W(1500,-500),m.W(1500,500),m.W(endU(20),500),...curve.slice().reverse()]};
+  }
+  return {place,WALL};
+})();
+
 /* ---------- parametere ---------- */
+const moonOn=p=>p.lanShape==='moon'&&!p.ring&&p.tangType!=='hidden';
 function mkLan(cx,cy,d,len,ang){const r=d/2,L2=Math.max(len,d),h=(L2-d)/2,a=(ang||0)*Math.PI/180,ux=Math.cos(a),uy=-Math.sin(a);
   const c1=[cx-h*ux,cy-h*uy],c2=[cx+h*ux,cy+h*uy],o={x:cx,y:cy,d,ke:L2,len:L2,c1,c2};
   if(h>0.05){const th=Math.atan2(uy,ux),pts=[];for(let i=0;i<=12;i++){const t=th-Math.PI/2+Math.PI*i/12;pts.push([c2[0]+r*Math.cos(t),c2[1]+r*Math.sin(t)])}
     for(let i=0;i<=12;i++){const t=th+Math.PI/2+Math.PI*i/12;pts.push([c1[0]+r*Math.cos(t),c1[1]+r*Math.sin(t)])}pts.push(pts[0]);o.poly=pts}
   return o}
-function pinDefault(p,i){const n=p.pins,hl=p.handleLen;return n<=1?Math.round(hl/2):Math.round(18+(hl-34)*i/(n-1))}
+function pinDefault(p,i){const n=p.pins,hl=p.handleLen;return n<=1?Math.round(hl/2):Math.round(18+(hl-(moonOn(p)?44:34))*i/(n-1))}
 const PRESETS0 = {
   rk01: {name:'RK-01 ringkniv', bladeLen:130,bladeH:28,thickness:5,grind:55,spineStyle:'straight',dropStart:60,tipH:100,bellyStart:62,tipShape:58,handleLen:100,handleH:26,handleDrop:12,handleBelly:1.2,bellyPos:52,guard:5,thumbRamp:true,pins:3,pinD:6,ring:true,ringInner:25,ringWall:5.5,ringFlush:true,steel:'80CrV2'},
   tur:  {name:'Turkniv drop point', bladeLen:100,bladeH:26,thickness:4,grind:45,spineStyle:'drop',dropStart:55,tipH:45,bellyStart:55,tipShape:40,handleLen:110,handleH:24,handleDrop:4,handleBelly:2.5,bellyPos:50,guard:3,thumbRamp:false,pins:2,pinD:6,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'12C27'},
@@ -431,7 +462,7 @@ const PRESETS0 = {
   skra:{name:'Rett rygg, skrå spiss', bladeLen:125,bladeH:32,thickness:5,grind:45,spineStyle:'angle',dropStart:80,tipH:48,bellyStart:58,tipShape:38,handleLen:115,handleH:27,handleDrop:0,handleBelly:1,bellyPos:55,handleArch:0.5,archPos:55,guard:1,thumbRamp:false,pins:2,pinD:6,pin1:14,pin2:84,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'80CrV2',endSlant:0,endCurve:5,endR:6,endFlare:3},
   wharn:{name:'Bruksskniv wharncliffe', bladeLen:90,bladeH:24,thickness:3.5,grind:70,spineStyle:'drop',dropStart:25,tipH:0,bellyStart:98,tipShape:100,handleLen:105,handleH:23,handleDrop:3,handleBelly:1.5,bellyPos:50,guard:2,thumbRamp:false,pins:2,pinD:5,ring:false,ringInner:24,ringWall:5,ringFlush:true,steel:'AEB-L'}
 };
-const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',guardW:7,guardT:3,notchW:12,sNotch:1.5,feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
+const PRESETS={};Object.keys(PRESETS0).forEach(k=>PRESETS[k]=Object.assign({endSlant:0,endCurve:4,endR:8,endFlare:0,handleArch:0,archPos:50,cutType:'none',cutCount:3,cutSize:8,holeMode:'fixed',cutWeb:4,cutMargin:4,cutRound:1.5,cutFront:12,cutBack:14,lanShape:'moon',lanX:7,lanY:0,lanD:5,lanLen:5,lanAng:0,guardStyle:'round',guardRake:0,handleFront:0,grindEnd:12,falseEdge:false,feLen:40,feW:3,scaleOn:true,scaleT:4,scaleMat:'g10',guardW:7,guardT:3,notchW:12,sNotch:1.5,feStyle:'straight',feBow:0,spineBow:0,knee2Pos:80,knee2H:30,spineArch:0,tangType:'full',tangLen:90,tangW:14,tangEnd:7,tangY:0,handleW:24},PRESETS0[k]));
 PRESETS.std=Object.assign(clone(PRESETS.skra),{"endSlant":-10,"endCurve":1,"endR":5,"endFlare":2,"handleArch":0.5,"archPos":50,"cutType":"slots","cutCount":1,"cutSize":6.5,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":1.5,"cutFront":35.5,"cutBack":28,"lanX":3,"lanY":0,"lanD":4,"lanLen":10,"lanAng":-87,"guardStyle":"round","guardRake":0,"handleFront":-0.5,"grindEnd":17,"falseEdge":false,"feLen":40,"feW":3,"scaleOn":true,"scaleT":4,"scaleMat":"micarta","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":30,"spineArch":0,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade standard","bladeLen":100,"bladeH":27,"thickness":3.5,"grind":54,"spineStyle":"drop","dropStart":29,"tipH":78,"bellyStart":46,"tipShape":37,"handleLen":120,"handleH":20,"handleDrop":13.5,"handleBelly":-1,"bellyPos":34,"guard":3.5,"thumbRamp":false,"pins":2,"pinD":6,"pin1":28.5,"pin2":99.5,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"AEB-L","pinY":0,"pin3":190,"pin4":276});
 PRESETS.whale=Object.assign(clone(PRESETS.skra),{"tpl":"whale","endSlant":-5,"endCurve":4,"endR":3,"endFlare":4,"handleArch":1,"archPos":55,"cutType":"truss","cutCount":3,"cutSize":8,"holeMode":"fixed","cutWeb":4,"cutMargin":4,"cutRound":2,"cutFront":26.5,"cutBack":24.5,"lanX":3,"lanY":-9.5,"lanD":5,"lanLen":11,"lanAng":52,"guardStyle":"round","guardRake":0,"handleFront":-2.5,"grindEnd":36.5,"falseEdge":true,"feLen":120,"feW":3,"scaleOn":true,"scaleT":4.5,"scaleMat":"g10","feStyle":"straight","feBow":0,"spineBow":0,"knee2Pos":80,"knee2H":24,"spineArch":0.75,"tangType":"full","tangLen":90,"tangW":14,"tangEnd":7,"tangY":0,"handleW":24,"name":"Duskblade Whale Shark","bladeLen":175,"bladeH":38,"thickness":4.5,"grind":66,"spineStyle":"angle2","dropStart":60,"tipH":77,"bellyStart":44,"tipShape":39,"handleLen":125,"handleH":30,"handleDrop":4,"handleBelly":-5,"bellyPos":51,"guard":6,"thumbRamp":false,"pins":2,"pinD":6,"pin1":26,"pin2":102,"ring":false,"ringInner":24,"ringWall":5,"ringFlush":true,"steel":"80CrV2","pin3":106,"pinY":0,"pin4":291});
 PRESETS.tanto=Object.assign(clone(PRESETS.skra),{name:'Tanto',bladeLen:115,bladeH:30,thickness:5,grind:50,spineStyle:'tanto',dropStart:72,tipH:82,bellyStart:80,tipShape:100});
@@ -499,11 +530,12 @@ const SECTIONS = [
     {k:'pin4',l:'Pinne 4 fra fronten',min:4,max:170,step:0.5,u:'mm',when:p=>p.pins>=4},
     {k:'pinY',l:'Pinnehøyde',min:-8,max:8,step:0.5,u:'mm',h:'Flytter alle pinnene opp (minus) eller ned (pluss)',when:p=>p.pins>0},
     {k:'pinsEven',l:'Fordel pinnene jevnt',type:'button',when:p=>p.pins>1},
-    {k:'lanX',l:'Snorhull fra bakenden',min:3,max:40,step:0.5,u:'mm',when:p=>!p.ring},
-    {k:'lanY',l:'Snorhull opp/ned',min:-10,max:10,step:0.5,u:'mm',h:'Minus = opp mot ryggen, pluss = ned',when:p=>!p.ring},
-    {k:'lanD',l:'Snorhull bredde',min:2,max:10,step:0.5,u:'mm',when:p=>!p.ring},
-    {k:'lanLen',l:'Snorhull lengde',min:2,max:24,step:0.5,u:'mm',h:'Lik bredden = rundt hull. Større = avlangt',when:p=>!p.ring},
-    {k:'lanAng',l:'Snorhull vinkel',min:-90,max:90,step:1,u:'°',when:p=>!p.ring&&p.lanLen>p.lanD}
+    {k:'lanShape',l:'Snorhull',type:'select',opts:[['moon','Halvmåne, Duskblades (fast)'],['round','Rundt eller avlangt']],when:p=>!p.ring&&p.tangType!=='hidden'},
+    {k:'lanX',l:'Snorhull fra bakenden',min:3,max:40,step:0.5,u:'mm',when:p=>!p.ring&&!moonOn(p)},
+    {k:'lanY',l:'Snorhull opp/ned',min:-10,max:10,step:0.5,u:'mm',h:'Minus = opp mot ryggen, pluss = ned',when:p=>!p.ring&&!moonOn(p)},
+    {k:'lanD',l:'Snorhull bredde',min:2,max:10,step:0.5,u:'mm',when:p=>!p.ring&&!moonOn(p)},
+    {k:'lanLen',l:'Snorhull lengde',min:2,max:24,step:0.5,u:'mm',h:'Lik bredden = rundt hull. Større = avlangt',when:p=>!p.ring&&!moonOn(p)},
+    {k:'lanAng',l:'Snorhull vinkel',min:-90,max:90,step:1,u:'°',when:p=>!p.ring&&!moonOn(p)&&p.lanLen>p.lanD}
   ]},
   {t:'Uthulinger i skaftet', open:false, f:[
     {k:'cutType',l:'Type',type:'select',opts:[['none','Ingen'],['slots','Avlange slisser'],['holes','Runde hull'],['truss','Fagverk / bro']]},
@@ -643,22 +675,29 @@ function build(p){
   } else {
     pts.push(...cap.pts);
     const lx=cap.inner+(p.lanX??7),ly=(hTop(lx)+hBot(lx))/2+(p.lanY??0);lanyard=mkLan(lx,ly,p.lanD??5,p.lanLen??(p.lanD??5),p.lanAng??0);
+    if(moonOn(p)){let x0=1e9;pts.forEach(q=>{x0=Math.min(x0,q[0])});const mid=x=>(hTop(x)+hBot(x))/2;
+      lanyard=KVMOON.place(pts,s=>{const x=x0+s,a=mid(x-4),b=mid(x+4),l=Math.hypot(8,b-a);return {c:[x,mid(x)],dir:[8/l,(b-a)/l]}})}
   }
 
   // skaftplater
   const sx0=ring?-hl+4:Math.max(cap.xt,cap.xb)+3, sx1=-4, scale=[];
   for(let x=sx0;x<=sx1;x+=2)scale.push([x,hTop(x)+1.8]);
   for(let x=sx1;x>=sx0;x-=2)scale.push([x,hBot(x)-1.8]);
+  const moon=lanyard&&lanyard.moon?lanyard:null;
+  if(moon){const keep=scale.filter(moon.inScale),end=moon.curve.filter(q=>q[1]>hTop(q[0])+1.8&&q[1]<hBot(q[0])-1.8);
+    if(end.length&&end[0][1]<end[end.length-1][1])end.reverse();scale.length=0;scale.push(...keep,...end)}
   // pinner
   const pins=[];
-  if(p.pins>0){for(let i=0;i<p.pins;i++){const dd=p['pin'+(i+1)]??pinDefault(p,i);const x=-clamp(dd,4,hl-2);pins.push({x,y:(hTop(x)+hBot(x))/2+(p.pinY||0),d:p.pinD})}}
+  if(p.pins>0){for(let i=0;i<p.pins;i++){const dd=p['pin'+(i+1)]??pinDefault(p,i);let x=-clamp(dd,4,hl-2);
+    if(moon)x=Math.max(x,moon.x+moon.scaleU+p.pinD/2+5); // minst 5 mm skaftplate bak pinnen
+    pins.push({x,y:(hTop(x)+hBot(x))/2+(p.pinY||0),d:p.pinD})}}
 
   // uthulinger for vektreduksjon
   const cuts=[];
   if(p.cutType&&p.cutType!=='none'){
     const PCl=window.polygonClipping||null;
     const m=p.cutMargin??4,web=p.cutWeb??4,n=Math.max(1,Math.round(p.cutCount??3));
-    const xA=-hl+(p.cutBack??14)+(ring?0:0),xB=-(p.cutFront??12);
+    const xA=Math.max(-hl+(p.cutBack??14),moon?moon.x+moon.front+web:-1e9),xB=-(p.cutFront??12);
     const T=x=>hTop(x)+m,B=x=>hBot(x)-m,C=x=>(T(x)+B(x))/2,Hh=x=>B(x)-T(x);
     const Lr=xB-xA;
     const circle=(cx,cy,r,k)=>{const o=[];k=k||48;for(let i=0;i<k;i++){const a=i/k*Math.PI*2;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}o.push(o[0]);return o};
@@ -861,6 +900,7 @@ function render(){
   document.getElementById('sEdge').textContent=f1(g.edgeLen)+' mm';
   const a=steelArea(g);const sv=g.cutArea*P.thickness*7.85/1000;document.getElementById('sW').textContent=a?Math.round(a*P.thickness/1000*7.85)+' g'+(sv>=1?` (−${Math.round(sv)})`:''):'–';
   document.getElementById('sH').textContent=f1(P.bladeH)+' mm';
+  {const n=document.getElementById('kMoonNote'),m=g.lanyard&&g.lanyard.moon&&g.lanyard.wall<4;n.hidden=!m;if(m)n.textContent=`Det blir bare ${f1(Math.max(0,g.lanyard.wall))} mm stål rundt halvmånen. Gjør skaftet høyere, eller øk «Utvidelse mot enden».`}
   document.getElementById('sRing').textContent=P.ring?'Ø'+f1(P.ringInner)+' mm':'Ingen';
   return g;
 }
@@ -1088,7 +1128,7 @@ function kHandles(g,p){
       ap:(o,q,d)=>setK('endCurve',(o.endCurve??4)-d[0])})}
   g.pins.forEach((pn,k)=>hs.push({id:'pin'+(k+1),l:'Pinne '+(k+1),x:pn.x,y:pn.y,keys:['pin'+(k+1),'pinY'],pin:true,h:'Sidelengs = plassering, opp/ned = høyde (alle pinnene)',
     ap:(o,q,d)=>{setK('pin'+(k+1),-q[0]);setK('pinY',(o.pinY||0)+d[1])}}));
-  if(g.lanyard)hs.push({id:'lan',l:'Snorhull',x:g.lanyard.x,y:g.lanyard.y,keys:['lanX','lanY'],pin:true,h:'Dra for å flytte snorhullet',
+  if(g.lanyard&&!g.lanyard.moon)hs.push({id:'lan',l:'Snorhull',x:g.lanyard.x,y:g.lanyard.y,keys:['lanX','lanY'],pin:true,h:'Dra for å flytte snorhullet',
     ap:(o,q,d)=>{setK('lanX',(o.lanX??7)+d[0]);setK('lanY',(o.lanY??0)+d[1])}});
   return hs;
 }
@@ -1238,6 +1278,7 @@ function k3dRebuild(){
     }else if(p.scaleOn){
       const st=p.scaleT||4,m=SCALEMAT[p.scaleMat]||SCALEMAT.g10,front=-4,left=g.ring?-g.hl:-2000;
       let sc=PC.intersection(solid,[[[[left,-2000],[front,-2000],[front,2000],[left,2000],[left,-2000]]]]);
+      if(g.lanyard&&g.lanyard.moon)sc=PC.intersection(sc,[[k3dRing(g.lanyard.region)]]);
       if(holes.length)sc=PC.difference(sc,...holes);
       const bv=Math.min(0.8,st*0.25);
       const sg=new T.ExtrudeGeometry(k3dShapes(sc),{depth:Math.max(st-2*bv,0.2),bevelEnabled:true,bevelThickness:bv,bevelSize:bv*0.9,bevelOffset:-bv*0.9,bevelSegments:3,curveSegments:24});
@@ -2614,7 +2655,7 @@ const BASEPTS={neckL:{x:-22.5,y:72},spikeLow:{x:-24,y:52},spikeTip:{x:-82,y:34,c
 const BASE={v:2,totalLen:300,handleW:45,steelT:4,steel:'80CrV2',pollType:'spike',toeSpike:false,
   grindW:22,throatSharp:40,spikeSharp:true,headHoles:0,headHoleD:14,
   shapes:[],hhType:'none',hhPlace:'between',hhN:3,hhW:12,hhLen:30,hhFrom:30,hhTo:30,hpLink:false,hpN:5,hpts:{L:[0.1,0.3,0.5,0.7,0.88].map(u=>({u,d:0})),R:[0.1,0.3,0.5,0.7,0.88].map(u=>({u,d:0}))},
-  gripSwell:2,swellPos:45,buttFlare:6,handleArc:3,handleBend:0,endSlant:0,endCurve:4,endR:8,lanyard:true,lanD:6,lanX:9,
+  gripSwell:2,swellPos:45,buttFlare:6,handleArc:3,handleBend:0,endSlant:0,endCurve:4,endR:8,lanyard:true,lanShape:'moon',lanD:6,lanX:9,
   choke:true,chokeStyle:'choil',topFlare:5,flareLen:16,waistPos:42,waistLen:26,waistDepth:5,chokeR:11,chokeDepth:8,chokeOff:2,chokeN:2,chokeW:20,chokeJimp:true,jimpLen:28,
   scaleMat:'G10',scaleT:6,scaleGap:34,pins:3,pinD:6,pinStart:22,pts:clone(BASEPTS)};
 const mk=(o,pts)=>{const b=clone(BASE);Object.assign(b,o);Object.keys(pts||{}).forEach(k=>b.pts[k]=Object.assign({},b.pts[k],pts[k]));return b};
@@ -2652,8 +2693,9 @@ const SECTIONS=[
     {k:'endCurve',l:'Bue på enden',min:-4,max:15,step:0.5,u:'mm'},
     {k:'endR',l:'Avrunding hjørner',min:0,max:16,step:0.5,u:'mm'},
     {k:'lanyard',l:'Hull for snor',type:'check'},
-    {k:'lanD',l:'Snorhull Ø',min:3,max:12,step:0.5,u:'mm',when:p=>p.lanyard},
-    {k:'lanX',l:'Snorhull fra enden',min:4,max:30,step:0.5,u:'mm',when:p=>p.lanyard}]},
+    {k:'lanShape',l:'Form på snorhullet',type:'select',opts:[['moon','Halvmåne, Duskblades (fast)'],['round','Rundt']],when:p=>p.lanyard},
+    {k:'lanD',l:'Snorhull Ø',min:3,max:12,step:0.5,u:'mm',when:p=>p.lanyard&&p.lanShape!=='moon'},
+    {k:'lanX',l:'Snorhull fra enden',min:4,max:30,step:0.5,u:'mm',when:p=>p.lanyard&&p.lanShape!=='moon'}]},
   {t:'Nærkampgrep',s:2,open:true,f:[
     {k:'choke',l:'Grep rett under hodet',type:'check',h:'For å holde kort bak skjegget i nærkamp'},
     {k:'chokeStyle',l:'Type',type:'select',opts:[['waist','Kort grep under hodet (Winkler)'],['choil','Fingerhull bak skjegget'],['grooves','Fingerspor']],when:p=>p.choke},
@@ -2805,9 +2847,12 @@ function build(p){
   for(let i=lines.length-1;i>=0;i--)if(lines[i].length<2)lines.splice(i,1);
   /* hull */
   const holes=[];
-  const sc0=cap.inner+2,sc1=Math.min(sNL,sNR)-p.scaleGap;
+  let moon=null;if(p.lanyard&&p.lanShape==='moon'){let y1=-1e9;outline.forEach(q=>{y1=Math.max(y1,q[1])});const mx=s=>(tL(s)+tR(s))/2;
+    moon=KVMOON.place(outline,s=>{const y=y1-s,a=mx(L-y-4),b=mx(L-y+4),l=Math.hypot(8,b-a);return {c:[mx(L-y),y],dir:[(b-a)/l,-8/l]}});
+    if(moon.wall<4)W.push({lvl:'warn',t:`Det blir bare ${f1(Math.max(0,moon.wall))} mm stål rundt halvmånen. Gjør enden av skaftet bredere.`,fx:[{l:'Bredere ende (+3 mm)',set:{buttFlare:Math.min(20,p.buttFlare+3)}}]})}
+  const moonS=moon?L-moon.y:0,sc0=moon?moonS+moon.scaleU:cap.inner+2,sc1=Math.min(sNL,sNR)-p.scaleGap;
   if(p.pins>0){const a=Math.max(sc0+p.pinStart-2,sc0+p.pinD),b=sc1-Math.max(12,p.pinD+4);for(let i=0;i<p.pins;i++){const s=p.pins===1?(a+b)/2:a+(b-a)*i/(p.pins-1);holes.push({x:(tL(s)+tR(s))/2,y:L-s,d:p.pinD,k:'pin'})}}
-  if(p.lanyard){const s=cap.inner+p.lanX;holes.push({x:(tL(s)+tR(s))/2,y:L-s,d:p.lanD,k:'lan'})}
+  if(p.lanyard&&!moon){const s=cap.inner+p.lanX;holes.push({x:(tL(s)+tR(s))/2,y:L-s,d:p.lanD,k:'lan'})}
   for(let i=1;i<=p.headHoles;i++){const q=pts['h'+i];const h={x:q.x,y:q.y,d:p.headHoleD,k:'head',id:'h'+i};holes.push(h);
     const dm=distToPoly(outline,h.x,h.y)-h.d/2;if(!inRing(outline,h.x,h.y)||dm<6)W.push({lvl:'warn',t:`Hull ${i} i hodet har bare ${f1(Math.max(dm,0))} mm stål til kanten.`,fx:[{l:`Mindre hull (${f1(Math.max(5,p.headHoleD-6))} mm)`,set:{headHoleD:Math.max(5,p.headHoleD-6)}}]})}
   holes.filter(h=>h.k==='pin').forEach((h,i)=>{if(i)return;const s=L-h.y,m=Math.min(h.x-tL(s),tR(s)-h.x)-h.d/2;if(m<4)W.push({lvl:'warn',t:'Pinnene ligger for nær kanten av skaftet.',fx:[{l:`Mindre pinner (${f1(Math.max(3,h.d-1))} mm)`,set:{pinD:Math.max(3,h.d-1)}}]})});
@@ -2825,7 +2870,7 @@ function build(p){
       slots.push({poly:o,sc:(sa+sb)/2})};
     const place=(sa,sb)=>{/* fyll et område [sa,sb] (senter-til-senter grenser for kuttets ytterkant) */const len=sb-sa;if(len<w)return;
       if(p.hhType==='slot')addSlot(sa+w/2,sb-w/2);else{const n=Math.max(1,Math.floor((len+4)/(w+4)));const step=len/n;for(let i=0;i<n;i++)addRound(sa+step*(i+0.5))}};
-    const fixed=holes.filter(h=>h.k==='pin'||h.k==='lan').map(h=>({s:L-h.y,r:h.d/2})).sort((a,b)=>a.s-b.s),m=4;
+    const fixed=holes.filter(h=>h.k==='pin'||h.k==='lan').map(h=>({s:L-h.y,r:h.d/2})).concat(moon?[{s:moonS,r:moon.front}]:[]).sort((a,b)=>a.s-b.s),m=4;
     if(p.hhPlace==='between'){
       if(fixed.length<2)W.push({lvl:'warn',t:'Det trengs minst to pinner for å plassere hull mellom pinnene.',fx:[{l:'Jevnt fordelt i stedet',set:{hhPlace:'even'}}]});
       let n0=0;for(let i=0;i<fixed.length-1;i++){const a=fixed[i].s+fixed[i].r+m,b=fixed[i+1].s-fixed[i+1].r-m;const before=holes.length+slots.length;place(a,b);if(holes.length+slots.length>before)n0++}
@@ -2842,10 +2887,13 @@ function build(p){
     let worst=1e9;sMid.forEach(ss=>{worst=Math.min(worst,(tR(ss)-tL(ss)-w)/2)});
     if(sMid.length&&worst<5)W.push({lvl:'warn',t:`Det blir bare ${f1(Math.max(0,worst))} mm stål på hver side av hullene i skaftet.`,fx:[{l:`Smalere hull (${f1(Math.max(5,Math.floor(tR(sMid[0])-tL(sMid[0])-12)))} mm)`,set:{hhW:Math.max(5,Math.floor(tR(sMid[0])-tL(sMid[0])-12))}}]});
   }
+  if(moon)slots.push({poly:moon.poly,sc:moonS,moon:true});
   /* for smalt skaft? */
   {let mn=1e9,at=0;for(let ss=cap.inner;ss<sTop-4;ss+=2){const wd=tR(ss)-tL(ss);if(wd<mn){mn=wd;at=ss}}if(mn<Math.min(26,p.handleW*0.6))W.push({lvl:'warn',t:`Skaftet er bare ${f1(mn)} mm bredt ${Math.round(at)} mm fra enden.`})}
   /* grepplater og jimping */
-  let scale=[];for(let s=sc0;s<=sc1;s+=2)scale.push(toXY(s,tL(s)+0.01));for(let s=sc1;s>=sc0;s-=2)scale.push(toXY(s,tR(s)-0.01));scale.push(scale[0]);
+  let scale=[];for(let s=sc0;s<=sc1;s+=2)scale.push(toXY(s,tL(s)+0.01));for(let s=sc1;s>=sc0;s-=2)scale.push(toXY(s,tR(s)-0.01));
+  if(moon){const end=moon.curve.filter(q=>{const s=L-q[1];return q[0]>tL(s)&&q[0]<tR(s)});if(end.length&&end[0][0]<end[end.length-1][0])end.reverse();scale=scale.filter(moon.inScale).concat(end)}
+  scale.push(scale[0]);
   if((p.shapes||[]).length&&PC){try{const r=PC.intersection([[scale]],[[outline]]);let best=null,ba=0;r.forEach(pl=>{const a=shoe(pl[0]).A;if(a>ba){ba=a;best=pl[0]}});if(best)scale=ring(best)}catch(e){}}
   const jimp=[];if(p.choke&&p.chokeJimp){const j1=sNL-3,j0=j1-(p.jimpLen||28);for(let s=j0;s<=j1;s+=2.2){const a=toXY(s,tL(s)),b=toXY(s,tL(s)+1.6);jimp.push([a[0],a[1],b[0],b[1]])}}
   if(choil&&L-(choil.y+choil.r)<sc1+2)W.push({lvl:'warn',t:'Fingerhullet går inn under grepplatene.',fx:[{l:`Grepet slutter ${Math.ceil(sc1-(L-choil.y-choil.r)+4)} mm tidligere`,set:{scaleGap:p.scaleGap+Math.ceil(sc1-(L-choil.y-choil.r)+4)}}]});
